@@ -70,7 +70,7 @@ export function ProductComparisonCard({ result, vehicle, onPreview }: ProductCom
           </div>
           {codeMatch && (
             <span className="flex w-fit items-center gap-1 rounded border border-success/50 bg-success/10 px-2 py-0.5 font-mono text-xs text-success">
-              <Hashtag className="size-3 shrink-0" aria-hidden="true" />
+              <Hash className="size-3 shrink-0" aria-hidden="true" />
               Coincide con tu búsqueda: {codeMatch.code} ({codeMatch.brand})
             </span>
           )}
