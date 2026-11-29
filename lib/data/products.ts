@@ -1,0 +1,1106 @@
+import { CATEGORY_MAP } from '@/lib/data/categories'
+import type { Fitment, Offer, PartNumber, Product, ProductInsights, Side } from '@/lib/types'
+
+export { CATEGORIES, CATEGORY_NAMES, GROUPS } from '@/lib/data/categories'
+
+const f = (make: string, model: string, from: number, to: number): Fitment => ({ make, model, from, to })
+
+const COMPACT_CARS: Fitment[] = [
+  f('Toyota', 'Yaris', 2014, 2026),
+  f('Hyundai', 'Accent', 2011, 2024),
+  f('Kia', 'Rio', 2012, 2026),
+  f('Chevrolet', 'Sail', 2011, 2023),
+  f('Suzuki', 'Swift', 2017, 2026),
+  f('Nissan', 'Versa', 2012, 2026),
+  f('Suzuki', 'Baleno', 2016, 2026),
+  f('Peugeot', '208', 2013, 2026),
+]
+
+const SEDANS: Fitment[] = [
+  f('Toyota', 'Corolla', 2014, 2026),
+  f('Mazda', 'Mazda 3', 2014, 2026),
+  f('Kia', 'Cerato', 2014, 2026),
+  f('Chevrolet', 'Onix', 2020, 2026),
+  f('MG', 'MG 3', 2018, 2026),
+]
+
+const SUV_PICKUP: Fitment[] = [
+  f('Toyota', 'Hilux', 2016, 2026),
+  f('Nissan', 'Navara', 2015, 2026),
+  f('Hyundai', 'Tucson', 2016, 2026),
+  f('Kia', 'Sportage', 2016, 2026),
+  f('Toyota', 'RAV4', 2013, 2026),
+  f('Mazda', 'CX-5', 2013, 2026),
+  f('Nissan', 'Kicks', 2017, 2026),
+  f('MG', 'MG ZS', 2018, 2026),
+]
+
+interface Codes {
+  oem: string
+  alts: [brand: string, code: string][]
+}
+
+interface ProductSeed extends Omit<Product, 'partNumbers' | 'insights' | 'side'> {
+  solves: string
+  insights?: Partial<Omit<ProductInsights, 'solves'>>
+  basePrice: number
+  originalBrand: string
+  codes: Codes
+  sides?: Record<Side, Codes>
+  storeIds: string[]
+}
+
+const PARTS_STORES = ['diez-julio', 'autopartes-matta', 'frenos-sur', 'tuerca-maipu', 'florida-motor', 'repuestos-norte', 'serena-centro', 'temuco-lubri', 'talca-frenos']
+const BODY_STORES = ['autopartes-matta', 'diez-julio', 'tuerca-maipu', 'florida-motor', 'serena-centro', 'temuco-lubri', 'talca-frenos', 'frenos-sur']
+const TIRE_STORES = ['diez-julio', 'autopartes-matta', 'tuerca-maipu', 'florida-motor', 'repuestos-norte', 'serena-centro', 'temuco-lubri', 'talca-frenos']
+const AUDIO_STORES = ['caraudio-providencia', 'sonido-vina', 'audio-pmontt', 'tuerca-maipu', 'neon-conce', 'diez-julio', 'repuestos-norte']
+const LIGHT_STORES = ['led-chile', 'neon-conce', 'caraudio-providencia', 'diez-julio', 'sonido-vina', 'tuerca-maipu', 'serena-centro']
+const DETAIL_STORES = ['detail-nunoa', 'brillo-valpo', 'tuerca-maipu', 'led-chile', 'temuco-lubri', 'neon-conce']
+
+const SEEDS: ProductSeed[] = [
+  // ───────── Mecánica · Frenos
+  {
+    id: 'pastillas-delanteras-ceramicas',
+    name: 'Pastillas de freno delanteras cerámicas',
+    category: 'frenos',
+    image: '/images/pastillas-freno.png',
+    description: 'Juego de 4 pastillas de freno delanteras con compuesto cerámico de bajo polvo y bajo ruido. Incluye láminas antirruido y sensor de desgaste.',
+    keywords: ['pastillas', 'freno', 'frenos', 'balatas', 'delanteras'],
+    specs: [
+      { label: 'Compuesto', value: 'Cerámico' },
+      { label: 'Piezas', value: '4 unidades (eje delantero)' },
+      { label: 'Sensor de desgaste', value: 'Incluido' },
+    ],
+    universal: false,
+    fitments: COMPACT_CARS,
+    solves: 'Elimina el chirrido al frenar, el pedal esponjoso y el polvo negro en las llantas, devolviendo una frenada firme en ciudad.',
+    basePrice: 32990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '04465-0D120', alts: [['Bosch', '0 986 BB0 718'], ['Brembo', 'P 83 152'], ['Frasle', 'PD/1529'], ['TRW', 'GDB3604']] },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'pastillas-delanteras-suv',
+    name: 'Pastillas de freno delanteras SUV / Camioneta',
+    category: 'frenos',
+    image: '/images/pastillas-freno.png',
+    description: 'Pastillas semimetálicas reforzadas para SUV y camionetas. Mayor resistencia a temperatura para carga y ruta.',
+    keywords: ['pastillas', 'freno', 'frenos', 'camioneta', 'suv', 'balatas'],
+    specs: [
+      { label: 'Compuesto', value: 'Semimetálico' },
+      { label: 'Piezas', value: '4 unidades' },
+      { label: 'Uso', value: 'Carga / ruta' },
+    ],
+    universal: false,
+    fitments: SUV_PICKUP,
+    solves: 'Evita la pérdida de frenado (fading) al bajar cuestas cargado o en viajes largos por ruta.',
+    basePrice: 44990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '04465-0K290', alts: [['Bosch', '0 986 BB0 947'], ['Akebono', 'AN-8186WK'], ['Frasle', 'PD/1643'], ['Jurid', '572593J']] },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'discos-freno',
+    name: 'Par de discos de freno ventilados',
+    category: 'frenos',
+    image: '/images/pastillas-freno.png',
+    description: 'Par de discos delanteros ventilados con tratamiento anticorrosión. Recomendado cambiar junto a las pastillas.',
+    keywords: ['disco', 'discos', 'freno', 'frenos', 'rotor'],
+    specs: [
+      { label: 'Tipo', value: 'Ventilado' },
+      { label: 'Cantidad', value: '2 unidades' },
+      { label: 'Recubrimiento', value: 'Anticorrosión' },
+    ],
+    universal: false,
+    fitments: [...COMPACT_CARS, ...SUV_PICKUP],
+    solves: 'Corrige la vibración del volante y del pedal al frenar causada por discos cristalizados o bajo el espesor mínimo.',
+    basePrice: 58990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '43512-0D130', alts: [['Brembo', '09.B355.11'], ['Fremax', 'BD-5612'], ['Bosch', '0 986 479 R25']] },
+    storeIds: PARTS_STORES.slice(0, 7),
+  },
+  // ───────── Mecánica · Suspensión
+  {
+    id: 'amortiguador-delantero',
+    name: 'Amortiguador delantero a gas',
+    category: 'suspension',
+    image: '/images/amortiguador.png',
+    description: 'Amortiguador delantero bitubo a gas. Mejora estabilidad y frenado. Precio por unidad.',
+    keywords: ['amortiguador', 'amortiguadores', 'suspension', 'suspensión', 'strut'],
+    specs: [
+      { label: 'Tecnología', value: 'Bitubo a gas' },
+      { label: 'Posición', value: 'Delantero' },
+    ],
+    universal: false,
+    fitments: COMPACT_CARS,
+    solves: 'Elimina el rebote excesivo, el “cabeceo” al frenar y la sensación de flotar en carretera.',
+    basePrice: 49990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '48510-0DA10', alts: [['Monroe', 'G16585'], ['KYB', '339424'], ['Sachs', '317 581'], ['Cofap', 'GP32852']] },
+    sides: {
+      Izquierdo: { oem: '48520-0DA10', alts: [['Monroe', 'G16585L'], ['KYB', '339425'], ['Sachs', '317 582'], ['Cofap', 'GP32853']] },
+      Derecho: { oem: '48510-0DA10', alts: [['Monroe', 'G16585R'], ['KYB', '339424'], ['Sachs', '317 581'], ['Cofap', 'GP32852']] },
+    },
+    storeIds: PARTS_STORES.slice(0, 8),
+  },
+  {
+    id: 'bandeja-inferior',
+    name: 'Bandeja de suspensión inferior con rótula',
+    category: 'suspension',
+    image: '/images/amortiguador.png',
+    description: 'Brazo de control inferior delantero con rótula y bujes instalados. Listo para montar.',
+    keywords: ['bandeja', 'brazo', 'rotula', 'rótula', 'suspension', 'parrilla suspension', 'bujes'],
+    specs: [
+      { label: 'Material', value: 'Acero estampado' },
+      { label: 'Incluye', value: 'Rótula y bujes' },
+    ],
+    universal: false,
+    fitments: [f('Hyundai', 'Accent', 2011, 2024), f('Kia', 'Rio', 2012, 2026)],
+    solves: 'Termina con los golpes metálicos en baches, el desalineado constante y el desgaste disparejo del neumático.',
+    basePrice: 54990,
+    originalBrand: 'Hyundai Mobis',
+    codes: { oem: '54500-1R000', alts: [['CTR', 'CQKH-34'], ['555', 'SA-H010'], ['Moog', 'HY-WP-13650']] },
+    sides: {
+      Izquierdo: { oem: '54500-1R000', alts: [['CTR', 'CQKH-34L'], ['555', 'SA-H010L'], ['Moog', 'HY-WP-13650']] },
+      Derecho: { oem: '54501-1R000', alts: [['CTR', 'CQKH-34R'], ['555', 'SA-H010R'], ['Moog', 'HY-WP-13651']] },
+    },
+    storeIds: PARTS_STORES.slice(1, 9),
+  },
+  // ───────── Mecánica · Motor
+  {
+    id: 'kit-distribucion',
+    name: 'Kit de distribución con bomba de agua',
+    category: 'motor',
+    image: '/images/motor.png',
+    description: 'Kit completo: correa dentada, tensor, polea loca y bomba de agua. Para motores 1.4 / 1.5 SOHC.',
+    keywords: ['distribucion', 'distribución', 'correa', 'kit', 'tensor', 'bomba de agua', 'motor'],
+    specs: [
+      { label: 'Dientes', value: '111' },
+      { label: 'Incluye', value: 'Correa, tensor, polea y bomba' },
+      { label: 'Intervalo', value: '60.000 km / 4 años' },
+    ],
+    universal: false,
+    fitments: [f('Chevrolet', 'Sail', 2011, 2023), f('Chevrolet', 'Onix', 2020, 2026)],
+    solves: 'Previene el corte de la correa de distribución, que en motores de interferencia dobla válvulas y deja el auto detenido.',
+    basePrice: 119990,
+    originalBrand: 'GM Genuine Parts',
+    codes: { oem: '9025090', alts: [['Gates', 'TCKWP335'], ['Dayco', 'KTBWP7780'], ['Contitech', 'CT1167WP1']] },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'aceite-5w30',
+    name: 'Aceite sintético 5W-30 · 4 litros',
+    category: 'motor',
+    image: '/images/motor.png',
+    description: 'Lubricante 100% sintético de baja viscosidad para motores bencineros modernos, incluidos turbo de inyección directa.',
+    keywords: ['aceite', 'lubricante', '5w30', '5w-30', 'sintetico', 'sintético', 'motor', 'cambio de aceite'],
+    specs: [
+      { label: 'Viscosidad', value: 'SAE 5W-30' },
+      { label: 'Base', value: '100% sintético' },
+      { label: 'Contenido', value: '4 litros' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Protege el motor en el arranque en frío, reduce depósitos y ayuda a bajar el consumo de combustible.',
+    insights: {
+      certifications: [
+        { code: 'API SP', detail: 'Categoría vigente del American Petroleum Institute para motores bencineros' },
+        { code: 'ILSAC GF-6A', detail: 'Ahorro de combustible y protección de cadena de distribución' },
+        { code: 'ACEA C3', detail: 'Compatibilidad con filtros de partículas y catalizadores' },
+      ],
+    },
+    basePrice: 39990,
+    originalBrand: 'Toyota Motor Oil',
+    codes: { oem: '08880-83388', alts: [['Mobil 1', 'ESP 5W-30'], ['Castrol', 'EDGE 5W-30 C3'], ['Shell', 'Helix Ultra ECT C3'], ['Liqui Moly', '20774']] },
+    storeIds: PARTS_STORES,
+  },
+  // ───────── Mecánica · Refrigeración
+  {
+    id: 'radiador',
+    name: 'Radiador de agua transmisión mecánica',
+    category: 'refrigeracion',
+    image: '/images/radiador.png',
+    description: 'Radiador de núcleo de aluminio y estanques plásticos, 16 mm. Para transmisión manual.',
+    keywords: ['radiador', 'refrigeracion', 'refrigeración', 'temperatura', 'calentamiento'],
+    specs: [
+      { label: 'Núcleo', value: 'Aluminio 16 mm' },
+      { label: 'Transmisión', value: 'Mecánica' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Yaris', 2014, 2026)],
+    solves: 'Soluciona el recalentamiento del motor, la pérdida de refrigerante y la aguja de temperatura subiendo en tacos.',
+    basePrice: 89990,
+    originalBrand: 'Denso (equipo original Toyota)',
+    codes: { oem: '16400-21300', alts: [['Koyorad', 'PL011772'], ['Nissens', '646859'], ['Valeo', '735460']] },
+    storeIds: PARTS_STORES.slice(0, 8),
+  },
+  {
+    id: 'bomba-agua',
+    name: 'Bomba de agua con empaquetadura',
+    category: 'refrigeracion',
+    image: '/images/radiador.png',
+    description: 'Bomba de agua mecánica con rodamiento sellado y empaquetadura incluida.',
+    keywords: ['bomba de agua', 'bomba', 'refrigeracion', 'fuga', 'agua'],
+    specs: [
+      { label: 'Impulsor', value: 'Metálico' },
+      { label: 'Incluye', value: 'Empaquetadura' },
+    ],
+    universal: false,
+    fitments: [f('Suzuki', 'Swift', 2017, 2026), f('Suzuki', 'Baleno', 2016, 2026)],
+    solves: 'Detiene las fugas de refrigerante por el sello y el ruido de rodamiento en la parte frontal del motor.',
+    basePrice: 42990,
+    originalBrand: 'Suzuki Genuine Parts',
+    codes: { oem: '17400-69G00', alts: [['Aisin', 'WPS-034'], ['GMB', 'GWS-38A'], ['SKF', 'VKPC 95860']] },
+    storeIds: PARTS_STORES.slice(0, 7),
+  },
+  {
+    id: 'refrigerante-oat',
+    name: 'Refrigerante orgánico OAT 50/50 · 4 litros',
+    category: 'refrigeracion',
+    image: '/images/radiador.png',
+    description: 'Refrigerante listo para usar, de larga duración, con protección anticorrosión hasta -37 °C.',
+    keywords: ['refrigerante', 'anticongelante', 'coolant', 'agua radiador', 'refrigeracion'],
+    specs: [
+      { label: 'Tecnología', value: 'OAT (orgánico)' },
+      { label: 'Mezcla', value: '50/50 lista para usar' },
+      { label: 'Protección', value: '-37 °C / +129 °C' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Evita la corrosión interna del radiador y que el sistema se congele en invierno en zonas cordilleranas y del sur.',
+    insights: {
+      certifications: [
+        { code: 'ASTM D3306', detail: 'Especificación de refrigerantes a base de glicol para autos' },
+        { code: 'SAE J1034', detail: 'Refrigerante concentrado a base de etilenglicol' },
+        ISO9001Cert(),
+      ],
+    },
+    basePrice: 14990,
+    originalBrand: 'Toyota Super Long Life Coolant',
+    codes: { oem: '08889-80140', alts: [['Prestone', 'AF2100'], ['Valvoline', 'Zerex G05'], ['Motorcraft', 'VC-7-B']] },
+    storeIds: PARTS_STORES,
+  },
+  // ───────── Mecánica · Filtros
+  {
+    id: 'kit-filtros',
+    name: 'Kit de filtros aceite + aire + polen',
+    category: 'filtros',
+    image: '/images/filtro-aceite.png',
+    description: 'Kit para mantención de 10.000 km: filtro de aceite, filtro de aire de motor y filtro de habitáculo.',
+    keywords: ['filtro', 'filtros', 'aceite', 'aire', 'polen', 'mantencion', 'mantención'],
+    specs: [
+      { label: 'Incluye', value: '3 filtros' },
+      { label: 'Intervalo', value: '10.000 km' },
+    ],
+    universal: false,
+    fitments: [...COMPACT_CARS, ...SUV_PICKUP],
+    solves: 'Resuelve la mantención completa de 10.000 km en una sola compra: motor protegido y aire limpio en la cabina.',
+    basePrice: 27990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '04151-YZZA1', alts: [['Mann-Filter', 'KIT-W68/3'], ['Wix', 'WK-57045'], ['Mahle', 'OX-KIT-416'], ['Bosch', 'F 026 KIT 10K']] },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'filtro-aceite',
+    name: 'Filtro de aceite roscado',
+    category: 'filtros',
+    image: '/images/filtro-aceite.png',
+    description: 'Filtro de aceite con válvula antirretorno de silicona y medio filtrante de celulosa reforzada.',
+    keywords: ['filtro', 'filtro de aceite', 'aceite', 'mantencion'],
+    specs: [
+      { label: 'Rosca', value: '3/4"-16 UNF' },
+      { label: 'Válvula', value: 'Antirretorno de silicona' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Yaris', 2014, 2026), f('Toyota', 'Corolla', 2014, 2026), f('Toyota', 'Rush', 2018, 2026)],
+    solves: 'Mantiene el aceite libre de partículas abrasivas que desgastan metales, cojinetes y turbo.',
+    basePrice: 7990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '90915-YZZE1', alts: [['Mann-Filter', 'W 68/3'], ['Wix', '51348'], ['Bosch', '0 986 452 058']] },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'filtro-aire',
+    name: 'Filtro de aire de motor',
+    category: 'filtros',
+    image: '/images/filtro-aceite.png',
+    description: 'Filtro de aire panel de alta capacidad de retención de polvo, ideal para caminos de tierra.',
+    keywords: ['filtro', 'filtro de aire', 'aire', 'motor', 'mantencion'],
+    specs: [
+      { label: 'Tipo', value: 'Panel' },
+      { label: 'Medio', value: 'Celulosa impregnada' },
+    ],
+    universal: false,
+    fitments: [f('Hyundai', 'Accent', 2011, 2024), f('Kia', 'Rio', 2012, 2026)],
+    solves: 'Recupera la respuesta del acelerador y evita el exceso de consumo por un filtro saturado.',
+    basePrice: 9990,
+    originalBrand: 'Hyundai Mobis',
+    codes: { oem: '28113-1R100', alts: [['Mann-Filter', 'C 26 017'], ['Wix', 'WA9763'], ['Mahle', 'LX 3229']] },
+    storeIds: PARTS_STORES.slice(0, 8),
+  },
+  // ───────── Mecánica · Encendido
+  {
+    id: 'bujias-iridium',
+    name: 'Bujías de iridio (juego x4)',
+    category: 'encendido',
+    image: '/images/bujias.png',
+    description: 'Juego de 4 bujías con electrodo central de iridio de 0,4 mm, vida útil de hasta 100.000 km.',
+    keywords: ['bujias', 'bujías', 'bujia', 'iridio', 'iridium', 'encendido'],
+    specs: [
+      { label: 'Electrodo', value: 'Iridio 0,4 mm' },
+      { label: 'Gap', value: '1,1 mm' },
+      { label: 'Vida útil', value: 'Hasta 100.000 km' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Yaris', 2014, 2026), f('Toyota', 'Corolla', 2014, 2026)],
+    solves: 'Elimina tirones, ralentí inestable y arranques difíciles causados por bujías gastadas.',
+    basePrice: 39990,
+    originalBrand: 'Denso (equipo original Toyota)',
+    codes: { oem: '90919-01253', alts: [['NGK', 'ILKAR7B11'], ['Bosch', 'FR7KII332S'], ['Champion', 'RC10WYPB4']] },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'bobina-encendido',
+    name: 'Bobina de encendido tipo lápiz',
+    category: 'encendido',
+    image: '/images/bujias.png',
+    description: 'Bobina individual tipo lápiz con conector original. Precio por unidad.',
+    keywords: ['bobina', 'bobinas', 'encendido', 'chispa', 'falla cilindro'],
+    specs: [
+      { label: 'Tipo', value: 'Lápiz (coil on plug)' },
+      { label: 'Conector', value: '3 pines' },
+    ],
+    universal: false,
+    fitments: [f('Hyundai', 'Accent', 2011, 2024), f('Kia', 'Rio', 2012, 2026), f('Kia', 'Cerato', 2014, 2020)],
+    solves: 'Corrige la falla de cilindro (check engine P0301–P0304) y la pérdida de potencia al acelerar.',
+    basePrice: 29990,
+    originalBrand: 'Hyundai Mobis',
+    codes: { oem: '27301-2B010', alts: [['Delphi', 'GN10443'], ['Bosch', '0 986 221 045'], ['NGK', 'U5055']] },
+    storeIds: PARTS_STORES.slice(0, 8),
+  },
+  {
+    id: 'bateria-60ah',
+    name: 'Batería 12V 60Ah libre mantención',
+    category: 'encendido',
+    image: '/images/bateria.png',
+    description: 'Batería sellada 12V 60Ah, 540 CCA. Instalación gratuita en tienda con entrega de batería usada.',
+    keywords: ['bateria', 'batería', 'acumulador', '12v'],
+    specs: [
+      { label: 'Capacidad', value: '60 Ah' },
+      { label: 'Arranque en frío', value: '540 CCA' },
+      { label: 'Polaridad', value: 'Positivo derecho' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Asegura el arranque cuando el auto “no parte”, sobre todo en mañanas frías o tras días sin uso.',
+    insights: {
+      certifications: [
+        { code: 'SAE J537', detail: 'Ensayo de baterías de arranque (CCA y capacidad de reserva)' },
+        { code: 'EN 50342-1', detail: 'Norma europea de baterías de plomo-ácido de arranque' },
+        ISO9001Cert(),
+      ],
+    },
+    basePrice: 79990,
+    originalBrand: 'Bosch',
+    codes: { oem: '0 092 S4E 050', alts: [['Varta', '560 409 054'], ['Hankook', 'MF56077'], ['Exide', 'EB602'], ['Rocket', 'SMF 56077']] },
+    storeIds: PARTS_STORES,
+  },
+
+  // ───────── Carrocería e iluminación
+  {
+    id: 'parachoques-delantero-yaris',
+    name: 'Parachoques delantero Toyota Yaris',
+    category: 'parachoques',
+    image: '/images/parachoques.png',
+    description: 'Cubierta de parachoques delantero en polipropileno con imprimación gris, lista para pintar. Sin perforaciones para sensores.',
+    keywords: ['parachoques', 'bumper', 'tapabarros', 'delantero', 'yaris', 'carroceria', 'choque'],
+    specs: [
+      { label: 'Material', value: 'Polipropileno (PP)' },
+      { label: 'Posición', value: 'Delantero' },
+      { label: 'Sensores', value: 'Sin perforación' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Yaris', 2018, 2023)],
+    condition: 'Listo para pintar',
+    solves: 'Reemplaza un parachoques trizado o con anclajes cortados después de un choque menor, recuperando la línea original del frontal.',
+    basePrice: 89990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '52119-0D912', alts: [['TYG', 'TY04-001-BC'], ['FPI', 'TYB-198A'], ['Gecko', 'GK-YAR18-FB']] },
+    storeIds: BODY_STORES,
+  },
+  {
+    id: 'parachoques-trasero-accent',
+    name: 'Parachoques trasero Hyundai Accent',
+    category: 'parachoques',
+    image: '/images/parachoques.png',
+    description: 'Parachoques trasero con imprimación, incluye rejillas de reflectante. Versión sedán.',
+    keywords: ['parachoques', 'bumper', 'trasero', 'accent', 'carroceria'],
+    specs: [
+      { label: 'Material', value: 'Polipropileno (PP)' },
+      { label: 'Posición', value: 'Trasero' },
+      { label: 'Versión', value: 'Sedán' },
+    ],
+    universal: false,
+    fitments: [f('Hyundai', 'Accent', 2018, 2024)],
+    condition: 'Listo para pintar',
+    solves: 'Repara el daño típico por “topón” en estacionamientos y recupera los soportes de reflectantes.',
+    basePrice: 79990,
+    originalBrand: 'Hyundai Mobis',
+    codes: { oem: '86611-J0000', alts: [['TYG', 'HY04-034-BC'], ['FPI', 'HDB-274B']] },
+    storeIds: BODY_STORES.slice(0, 7),
+  },
+  {
+    id: 'foco-delantero-rio',
+    name: 'Foco delantero Kia Rio halógeno con DRL',
+    category: 'focos',
+    image: '/images/foco.png',
+    description: 'Óptica delantera completa con luz diurna LED, motor de regulación de altura y ampolletas incluidas.',
+    keywords: ['foco', 'focos', 'faro', 'farol', 'optica', 'óptica', 'delantero', 'rio', 'iluminacion'],
+    specs: [
+      { label: 'Tecnología', value: 'Halógeno + DRL LED' },
+      { label: 'Regulación', value: 'Motor eléctrico incluido' },
+    ],
+    universal: false,
+    fitments: [f('Kia', 'Rio', 2017, 2022)],
+    condition: 'Nuevo · con ampolletas',
+    solves: 'Recupera la iluminación nocturna correcta y evita el rechazo en la revisión técnica por lente roto u opaco.',
+    basePrice: 129990,
+    originalBrand: 'Kia Genuine Parts',
+    codes: { oem: '92101-H8000', alts: [['Depo', '223-1167'], ['TYC', '20-A001-01']] },
+    sides: {
+      Izquierdo: { oem: '92101-H8000', alts: [['Depo', '223-1167L-AS'], ['TYC', '20-A001-01']] },
+      Derecho: { oem: '92102-H8000', alts: [['Depo', '223-1167R-AS'], ['TYC', '20-A002-01']] },
+    },
+    storeIds: BODY_STORES,
+  },
+  {
+    id: 'foco-trasero-hilux',
+    name: 'Foco trasero Toyota Hilux LED',
+    category: 'focos',
+    image: '/images/foco.png',
+    description: 'Farol trasero con freno y posición LED, intermitente y retroceso. Incluye arnés.',
+    keywords: ['foco', 'farol', 'trasero', 'stop', 'hilux', 'iluminacion', 'led'],
+    specs: [
+      { label: 'Tecnología', value: 'LED' },
+      { label: 'Incluye', value: 'Arnés y sockets' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Hilux', 2016, 2023)],
+    condition: 'Nuevo',
+    solves: 'Restablece luz de freno e intermitente visibles para el tráfico de atrás, clave para no recibir partes.',
+    basePrice: 94990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '81550-0K270', alts: [['Depo', '312-19A8'], ['TYC', '11-6815-00']] },
+    sides: {
+      Izquierdo: { oem: '81560-0K270', alts: [['Depo', '312-19A8L-AE'], ['TYC', '11-6816-00']] },
+      Derecho: { oem: '81550-0K270', alts: [['Depo', '312-19A8R-AE'], ['TYC', '11-6815-00']] },
+    },
+    storeIds: BODY_STORES.slice(0, 7),
+  },
+  {
+    id: 'espejo-lateral-sail',
+    name: 'Espejo lateral eléctrico con intermitente Chevrolet Sail',
+    category: 'espejos',
+    image: '/images/espejo.png',
+    description: 'Espejo retrovisor exterior con regulación eléctrica, intermitente LED integrado y conector de 7 pines.',
+    keywords: ['espejo', 'espejos', 'retrovisor', 'lateral', 'sail', 'carroceria'],
+    specs: [
+      { label: 'Regulación', value: 'Eléctrica' },
+      { label: 'Intermitente', value: 'LED integrado' },
+      { label: 'Conector', value: '7 pines' },
+    ],
+    universal: false,
+    fitments: [f('Chevrolet', 'Sail', 2015, 2023)],
+    condition: 'Carcasa lista para pintar',
+    solves: 'Recupera la visión trasera tras un espejo quebrado o arrancado, requisito para la revisión técnica.',
+    basePrice: 69990,
+    originalBrand: 'GM Genuine Parts',
+    codes: { oem: '9014525', alts: [['Depo', '235-0523'], ['Kassel', 'KS-SAIL-ME']] },
+    sides: {
+      Izquierdo: { oem: '9014525', alts: [['Depo', '235-0523L-EH'], ['Kassel', 'KS-SAIL-ME-L']] },
+      Derecho: { oem: '9014526', alts: [['Depo', '235-0523R-EH'], ['Kassel', 'KS-SAIL-ME-R']] },
+    },
+    storeIds: BODY_STORES,
+  },
+  {
+    id: 'capo-swift',
+    name: 'Capó Suzuki Swift',
+    category: 'capo',
+    image: '/images/carroceria.png',
+    description: 'Capó de acero con imprimación e-coat anticorrosión. Incluye refuerzo interior.',
+    keywords: ['capo', 'capó', 'tapa motor', 'swift', 'carroceria', 'hood'],
+    specs: [
+      { label: 'Material', value: 'Acero' },
+      { label: 'Protección', value: 'E-coat anticorrosión' },
+    ],
+    universal: false,
+    fitments: [f('Suzuki', 'Swift', 2017, 2023)],
+    condition: 'Listo para pintar',
+    solves: 'Reemplaza un capó doblado tras un choque frontal, recuperando el cierre seguro y el sello de agua.',
+    basePrice: 159990,
+    originalBrand: 'Suzuki Genuine Parts',
+    codes: { oem: '57300-52R00', alts: [['TYG', 'SZ01-061-0'], ['Gecko', 'GK-SWF17-HD']] },
+    storeIds: BODY_STORES.slice(0, 7),
+  },
+  {
+    id: 'guardafango-hilux',
+    name: 'Guardafango delantero Toyota Hilux',
+    category: 'guardafangos',
+    image: '/images/carroceria.png',
+    description: 'Guardafango delantero de acero con perforación para repetidor lateral.',
+    keywords: ['guardafango', 'guardafangos', 'tapabarro', 'fender', 'hilux', 'carroceria'],
+    specs: [
+      { label: 'Material', value: 'Acero' },
+      { label: 'Repetidor', value: 'Con perforación' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Hilux', 2016, 2023)],
+    condition: 'Listo para pintar',
+    solves: 'Repara el daño por roce o impacto lateral delantero sin tener que desabollar y rellenar.',
+    basePrice: 79990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '53811-0K140', alts: [['TYG', 'TY10-209'], ['FPI', 'TYF-127']] },
+    sides: {
+      Izquierdo: { oem: '53812-0K140', alts: [['TYG', 'TY10-209-L'], ['FPI', 'TYF-127L']] },
+      Derecho: { oem: '53811-0K140', alts: [['TYG', 'TY10-209-R'], ['FPI', 'TYF-127R']] },
+    },
+    storeIds: BODY_STORES,
+  },
+  {
+    id: 'rejilla-kicks',
+    name: 'Rejilla parrilla frontal Nissan Kicks',
+    category: 'rejillas',
+    image: '/images/rejilla.png',
+    description: 'Parrilla frontal tipo V-Motion en plástico ABS negro texturado, con soporte de emblema.',
+    keywords: ['rejilla', 'parrilla', 'grilla', 'frontal', 'kicks', 'carroceria'],
+    specs: [
+      { label: 'Material', value: 'ABS' },
+      { label: 'Acabado', value: 'Negro texturado' },
+    ],
+    universal: false,
+    fitments: [f('Nissan', 'Kicks', 2017, 2021)],
+    condition: 'Negro texturado · no requiere pintura',
+    solves: 'Reemplaza la parrilla quebrada por piedras o choques leves y protege el radiador de impactos.',
+    basePrice: 49990,
+    originalBrand: 'Nissan Genuine Parts',
+    codes: { oem: '62310-5RB0A', alts: [['TYG', 'NS07-020'], ['FPI', 'NSG-415']] },
+    storeIds: BODY_STORES.slice(0, 7),
+  },
+  {
+    id: 'manilla-yaris',
+    name: 'Manilla exterior puerta delantera Toyota Yaris',
+    category: 'manillas',
+    image: '/images/rejilla.png',
+    description: 'Manilla exterior de puerta delantera con orificio para cilindro de llave.',
+    keywords: ['manilla', 'manillas', 'tirador', 'puerta', 'yaris', 'carroceria'],
+    specs: [
+      { label: 'Posición', value: 'Puerta delantera' },
+      { label: 'Cilindro', value: 'Con orificio' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Yaris', 2014, 2023)],
+    condition: 'Lista para pintar',
+    solves: 'Soluciona la manilla quebrada que impide abrir la puerta desde afuera.',
+    basePrice: 14990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: { oem: '69211-0D150', alts: [['Dorman', '81238'], ['Gecko', 'GK-YAR-DH']] },
+    sides: {
+      Izquierdo: { oem: '69220-0D150', alts: [['Dorman', '81239'], ['Gecko', 'GK-YAR-DH-L']] },
+      Derecho: { oem: '69210-0D150', alts: [['Dorman', '81238'], ['Gecko', 'GK-YAR-DH-R']] },
+    },
+    storeIds: BODY_STORES,
+  },
+
+  // ───────── Neumáticos
+  {
+    id: 'neumatico-185-65-r15',
+    name: 'Neumático 185/65 R15 88H',
+    category: 'neumaticos',
+    image: '/images/neumatico.png',
+    description: 'Neumático radial de turismo para uso urbano y carretera, con compuesto de sílice para mejor agarre en mojado.',
+    keywords: ['neumatico', 'neumático', 'neumaticos', 'rueda', 'llanta', '185/65', 'r15', 'goma'],
+    specs: [
+      { label: 'Medida', value: '185/65 R15' },
+      { label: 'Índice', value: '88H (560 kg · 210 km/h)' },
+      { label: 'Uso', value: 'Ciudad / carretera' },
+    ],
+    universal: false,
+    fitments: COMPACT_CARS,
+    solves: 'Recupera adherencia y frenado cuando el dibujo está bajo 1,6 mm (mínimo legal en Chile) o el neumático tiene grietas.',
+    basePrice: 64990,
+    originalBrand: 'Bridgestone Ecopia EP150',
+    codes: { oem: 'BS-EP150-1856515', alts: [['Michelin Energy XM2+', 'MI-XM2-1856515'], ['Hankook Kinergy Eco2', 'K435-1856515'], ['Pirelli Cinturato P1', 'PI-P1-1856515']] },
+    storeIds: TIRE_STORES,
+  },
+  {
+    id: 'neumatico-205-55-r16',
+    name: 'Neumático 205/55 R16 91V',
+    category: 'neumaticos',
+    image: '/images/neumatico.png',
+    description: 'Neumático de alto desempeño para sedanes, bajo nivel de ruido y excelente estabilidad.',
+    keywords: ['neumatico', 'neumático', 'neumaticos', '205/55', 'r16', 'sedan'],
+    specs: [
+      { label: 'Medida', value: '205/55 R16' },
+      { label: 'Índice', value: '91V (615 kg · 240 km/h)' },
+    ],
+    universal: false,
+    fitments: SEDANS,
+    solves: 'Reduce el ruido de rodadura y mejora la precisión de dirección en autopistas.',
+    basePrice: 79990,
+    originalBrand: 'Michelin Primacy 4',
+    codes: { oem: 'MI-PR4-2055516', alts: [['Continental PremiumContact 6', 'CO-PC6-2055516'], ['Goodyear EfficientGrip', 'GY-EG-2055516'], ['Kumho Ecsta HS52', 'KU-HS52-2055516']] },
+    storeIds: TIRE_STORES,
+  },
+  {
+    id: 'neumatico-225-65-r17',
+    name: 'Neumático SUV 225/65 R17 102H',
+    category: 'neumaticos',
+    image: '/images/neumatico.png',
+    description: 'Neumático para SUV con estructura reforzada, ideal para ciudad y escapadas por caminos ripiados.',
+    keywords: ['neumatico', 'neumático', 'suv', '225/65', 'r17', 'neumaticos'],
+    specs: [
+      { label: 'Medida', value: '225/65 R17' },
+      { label: 'Índice', value: '102H (850 kg · 210 km/h)' },
+      { label: 'Uso', value: 'H/T ciudad y ruta' },
+    ],
+    universal: false,
+    fitments: SUV_PICKUP.filter((x) => x.model !== 'Hilux' && x.model !== 'Navara'),
+    solves: 'Entrega estabilidad con el auto cargado y resiste mejor los cortes laterales en caminos de ripio.',
+    basePrice: 119990,
+    originalBrand: 'Bridgestone Dueler H/P',
+    codes: { oem: 'BS-DHP-2256517', alts: [['Michelin Primacy SUV', 'MI-PSUV-2256517'], ['Yokohama Geolandar G055', 'YO-G055-2256517'], ['Hankook Dynapro HP2', 'RA33-2256517']] },
+    storeIds: TIRE_STORES,
+  },
+  {
+    id: 'neumatico-265-65-r17-at',
+    name: 'Neumático todo terreno 265/65 R17 A/T',
+    category: 'neumaticos',
+    image: '/images/neumatico.png',
+    description: 'Neumático All Terrain para camionetas, con hombros reforzados y dibujo autolimpiante.',
+    keywords: ['neumatico', 'neumático', 'todo terreno', 'at', 'a/t', '265/65', 'r17', 'camioneta', '4x4'],
+    specs: [
+      { label: 'Medida', value: '265/65 R17' },
+      { label: 'Índice', value: '112T (1.120 kg · 190 km/h)' },
+      { label: 'Uso', value: 'A/T mixto' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Hilux', 2016, 2026), f('Nissan', 'Navara', 2015, 2026)],
+    solves: 'Da tracción en barro, ripio y nieve sin sacrificar comodidad en carretera para la camioneta de trabajo.',
+    basePrice: 169990,
+    originalBrand: 'Bridgestone Dueler A/T 001',
+    codes: { oem: 'BS-DAT001-2656517', alts: [['BFGoodrich All-Terrain T/A KO2', 'BF-KO2-2656517'], ['Yokohama Geolandar A/T G015', 'YO-G015-2656517'], ['General Grabber AT3', 'GE-AT3-2656517']] },
+    storeIds: TIRE_STORES,
+  },
+
+  // ───────── Accesorios y audio
+  {
+    id: 'radio-android-9',
+    name: 'Radio Android 9" 2GB/32GB CarPlay inalámbrico',
+    category: 'radios',
+    image: '/images/radio-android.png',
+    description: 'Radio multimedia Android 13 con pantalla IPS de 9", Apple CarPlay y Android Auto inalámbricos, GPS, Bluetooth y entrada de cámara de retroceso. Requiere marco según modelo.',
+    keywords: ['radio', 'android', 'carplay', 'pantalla', 'multimedia', 'estereo', 'estéreo'],
+    specs: [
+      { label: 'Pantalla', value: '9" IPS táctil' },
+      { label: 'Memoria', value: '2 GB RAM / 32 GB' },
+      { label: 'Conectividad', value: 'CarPlay, Android Auto, BT 5.0, Wi‑Fi' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Moderniza un tablero con radio básica: navegación, música y llamadas en pantalla, sin manipular el celular.',
+    basePrice: 89990,
+    originalBrand: 'Pioneer',
+    codes: { oem: 'DMH-WT3800NEX', alts: [['Hikity', 'HK-9A13-232'], ['Eonon', 'Q09S'], ['Genérico', 'AND-9-232']] },
+    storeIds: AUDIO_STORES,
+  },
+  {
+    id: 'radio-android-10',
+    name: 'Radio Android 10" 4GB/64GB Octa Core',
+    category: 'radios',
+    image: '/images/radio-android.png',
+    description: 'Pantalla QLED de 10", procesador de 8 núcleos, DSP integrado de 48 bandas y salida RCA para amplificador.',
+    keywords: ['radio', 'android', 'carplay', 'pantalla', '10', 'octa', 'multimedia'],
+    specs: [
+      { label: 'Pantalla', value: '10" QLED' },
+      { label: 'Memoria', value: '4 GB RAM / 64 GB' },
+      { label: 'Audio', value: 'DSP 48 bandas, 4 RCA' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Pantalla grande y fluida con ecualizador profesional para quienes planean un sistema de audio completo.',
+    basePrice: 149990,
+    originalBrand: 'Sony',
+    codes: { oem: 'XAV-AX6000', alts: [['Teyes', 'CC3-4-64'], ['Joying', 'JY-UQ10-464'], ['Genérico', 'AND-10-464']] },
+    storeIds: AUDIO_STORES,
+  },
+  {
+    id: 'radio-1din-bt',
+    name: 'Radio 1 DIN Bluetooth USB',
+    category: 'radios',
+    image: '/images/radio-android.png',
+    description: 'Radio clásica 1 DIN con Bluetooth manos libres, USB, AUX y control desde app.',
+    keywords: ['radio', '1 din', 'bluetooth', 'usb', 'estereo'],
+    specs: [
+      { label: 'Formato', value: '1 DIN' },
+      { label: 'Potencia', value: '4 x 50 W' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Agrega Bluetooth y manos libres a autos antiguos o de trabajo con el menor presupuesto.',
+    basePrice: 39990,
+    originalBrand: 'JVC',
+    codes: { oem: 'KD-X380BTS', alts: [['Kenwood', 'KMM-BT232U'], ['Genérico', 'BT-1DIN-50']] },
+    storeIds: AUDIO_STORES.slice(0, 5),
+  },
+  {
+    id: 'parlantes-coaxiales-65',
+    name: 'Parlantes coaxiales 6.5" 300W (par)',
+    category: 'parlantes',
+    image: '/images/parlantes.png',
+    description: 'Par de parlantes coaxiales de 2 vías para puertas. Tweeter de seda y cono de polipropileno.',
+    keywords: ['parlantes', 'parlante', 'coaxial', '6.5', 'puertas', 'bocinas'],
+    specs: [
+      { label: 'Tamaño', value: '6.5" (16 cm)' },
+      { label: 'Potencia máx.', value: '300 W' },
+      { label: 'Vías', value: '2' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Reemplaza parlantes de fábrica de papel que suenan rotos o apagados a volumen alto.',
+    basePrice: 34990,
+    originalBrand: 'JBL',
+    codes: { oem: 'CLUB-6520', alts: [['Pioneer', 'TS-A1680F'], ['Kenwood', 'KFC-1666S'], ['Hertz', 'DCX 165.3']] },
+    storeIds: AUDIO_STORES,
+  },
+  {
+    id: 'parlantes-6x9',
+    name: 'Parlantes 6x9" 3 vías 500W (par)',
+    category: 'parlantes',
+    image: '/images/parlantes.png',
+    description: 'Parlantes ovalados 6x9 de 3 vías para bandeja trasera, con gran respuesta en bajos.',
+    keywords: ['parlantes', '6x9', 'bandeja', 'ovalados'],
+    specs: [
+      { label: 'Tamaño', value: '6x9"' },
+      { label: 'Potencia máx.', value: '500 W' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Suma bajos y cuerpo al sonido sin instalar subwoofer, aprovechando la bandeja trasera.',
+    basePrice: 54990,
+    originalBrand: 'Pioneer',
+    codes: { oem: 'TS-A6970F', alts: [['JBL', 'CLUB-9632'], ['Kicker', '44KSC6934'], ['Genérico', 'SP-69-500']] },
+    storeIds: AUDIO_STORES.slice(0, 6),
+  },
+  {
+    id: 'subwoofer-12',
+    name: 'Subwoofer 12" con cajón sellado 1000W',
+    category: 'parlantes',
+    image: '/images/subwoofer.png',
+    description: 'Subwoofer de 12" montado en cajón de MDF sellado, alfombrado. Ideal para maletero.',
+    keywords: ['subwoofer', 'woofer', 'bajo', 'cajon', 'cajón', '12'],
+    specs: [
+      { label: 'Diámetro', value: '12"' },
+      { label: 'Potencia máx.', value: '1000 W' },
+      { label: 'Impedancia', value: '4 Ω' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Entrega los bajos profundos que los parlantes de puerta no pueden reproducir.',
+    basePrice: 119990,
+    originalBrand: 'Rockford Fosgate',
+    codes: { oem: 'P1-1X12', alts: [['Kicker', '43CWCS124'], ['Pioneer', 'TS-WX300TA'], ['Hertz', 'DBX 300.3']] },
+    storeIds: AUDIO_STORES,
+  },
+  {
+    id: 'amplificador-4ch',
+    name: 'Amplificador 4 canales 1200W clase AB',
+    category: 'audio',
+    image: '/images/amplificador.png',
+    description: 'Amplificador puenteable de 4 canales con filtros HPF/LPF y bass boost.',
+    keywords: ['amplificador', 'amplificadores', 'potencia', 'ampli', '4 canales'],
+    specs: [
+      { label: 'Canales', value: '4 (puenteable)' },
+      { label: 'Potencia máx.', value: '1200 W' },
+      { label: 'Clase', value: 'AB' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Da potencia limpia a parlantes y subwoofer para subir volumen sin distorsión.',
+    basePrice: 129990,
+    originalBrand: 'Rockford Fosgate',
+    codes: { oem: 'R2-500X4', alts: [['Pioneer', 'GM-A6704'], ['Hertz', 'DPower 4'], ['Soundstream', 'AR4.1200']] },
+    storeIds: AUDIO_STORES,
+  },
+  {
+    id: 'kit-cables-ampli',
+    name: 'Kit de cables 8 AWG para amplificador',
+    category: 'audio',
+    image: '/images/amplificador.png',
+    description: 'Kit completo: cable de poder, tierra, RCA, remoto, portafusible y terminales.',
+    keywords: ['cables', 'kit', 'instalacion', 'instalación', 'awg', 'rca', 'amplificador'],
+    specs: [
+      { label: 'Calibre', value: '8 AWG' },
+      { label: 'Fusible', value: '60 A' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Instala el amplificador de forma segura, evitando recalentamiento de cables y cortocircuitos.',
+    basePrice: 24990,
+    originalBrand: 'Stinger',
+    codes: { oem: 'SK4281', alts: [['Genérico', 'AMP-KIT-8'], ['Soundstream', 'AK8']] },
+    storeIds: AUDIO_STORES.slice(0, 5),
+  },
+  {
+    id: 'tweeters-domo',
+    name: 'Tweeters de domo de seda (par)',
+    category: 'audio',
+    image: '/images/parlantes.png',
+    description: 'Tweeters con crossover incluido para mejorar agudos y claridad de voces.',
+    keywords: ['tweeter', 'tweeters', 'agudos', 'domo'],
+    specs: [
+      { label: 'Domo', value: 'Seda 25 mm' },
+      { label: 'Crossover', value: 'Incluido' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Aporta agudos nítidos y voces claras, elevando la imagen sonora al nivel de los ojos.',
+    basePrice: 29990,
+    originalBrand: 'Hertz',
+    codes: { oem: 'DT 24.3', alts: [['Pioneer', 'TS-T110'], ['JBL', 'CLUB-750T']] },
+    storeIds: AUDIO_STORES.slice(0, 5),
+  },
+  {
+    id: 'led-h4',
+    name: 'Ampolletas LED H4 alta/baja 20.000 lm',
+    category: 'luces',
+    image: '/images/ampolletas-led.png',
+    description: 'Kit de 2 ampolletas LED H4 con ventilador, 6500K luz blanca. Plug & play con Canbus.',
+    keywords: ['led', 'h4', 'ampolletas', 'focos', 'luces', 'luz', 'faroles'],
+    specs: [
+      { label: 'Socket', value: 'H4 (alta/baja)' },
+      { label: 'Lúmenes', value: '20.000 lm (par)' },
+      { label: 'Temperatura', value: '6500K' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Mejora la visibilidad nocturna de focos halógenos amarillentos, con menor consumo eléctrico.',
+    basePrice: 29990,
+    originalBrand: 'Philips Ultinon',
+    codes: { oem: '11342UPSX2', alts: [['Osram', '9726CW'], ['Genérico', 'LED-H4-20K'], ['Novsight', 'N11-H4']] },
+    storeIds: LIGHT_STORES,
+  },
+  {
+    id: 'led-h7',
+    name: 'Ampolletas LED H7 Canbus (par)',
+    category: 'luces',
+    image: '/images/ampolletas-led.png',
+    description: 'Ampolletas LED H7 sin error de tablero, chip CSP de alta eficiencia.',
+    keywords: ['led', 'h7', 'ampolletas', 'focos', 'luces', 'canbus'],
+    specs: [
+      { label: 'Socket', value: 'H7' },
+      { label: 'Lúmenes', value: '16.000 lm (par)' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Reemplaza halógenos H7 sin generar el error de “ampolleta quemada” en el tablero.',
+    basePrice: 26990,
+    originalBrand: 'Osram',
+    codes: { oem: '67210CW', alts: [['Philips', '11972UE2X2'], ['Genérico', 'LED-H7-CB']] },
+    storeIds: LIGHT_STORES,
+  },
+  {
+    id: 'neon-underglow',
+    name: 'Kit neón underglow RGB con app',
+    category: 'luces',
+    image: '/images/neon-underglow.png',
+    description: 'Kit de 4 tiras neón flexibles RGB para bajo chasis, control por app y modo música.',
+    keywords: ['neon', 'neón', 'underglow', 'rgb', 'tiras', 'chasis', 'luces'],
+    specs: [
+      { label: 'Tiras', value: '2 x 120 cm + 2 x 90 cm' },
+      { label: 'Control', value: 'App Bluetooth + control remoto' },
+      { label: 'Resistencia', value: 'IP68' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Personaliza tu auto para juntas, eventos y exhibiciones con efectos sincronizados a la música.',
+    basePrice: 44990,
+    originalBrand: 'OPT7',
+    codes: { oem: 'AURA-PRO-4', alts: [['Genérico', 'UG-RGB-4P'], ['Xprite', 'UG-VC-4']] },
+    storeIds: LIGHT_STORES,
+  },
+  {
+    id: 'led-interior',
+    name: 'Tira LED ambiental interior RGB',
+    category: 'luces',
+    image: '/images/neon-underglow.png',
+    description: 'Luz ambiental para piso y tablero con conexión USB/encendedor y 16 millones de colores.',
+    keywords: ['led', 'interior', 'ambiental', 'rgb', 'tira', 'luces'],
+    specs: [
+      { label: 'Largo', value: '4 x 22 cm' },
+      { label: 'Alimentación', value: 'USB / 12V' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Da ambiente a la cabina de noche y ayuda a encontrar objetos sin encender la luz de techo.',
+    basePrice: 14990,
+    originalBrand: 'Govee',
+    codes: { oem: 'H6188', alts: [['Genérico', 'INT-RGB-4']] },
+    storeIds: LIGHT_STORES.slice(0, 5),
+  },
+  {
+    id: 'kit-ceramico',
+    name: 'Kit recubrimiento cerámico 9H 50 ml',
+    category: 'detailing',
+    image: '/images/detailing.png',
+    description: 'Recubrimiento cerámico profesional con hasta 3 años de protección. Incluye aplicador y microfibras.',
+    keywords: ['ceramico', 'cerámico', 'detailing', 'coating', 'proteccion', 'pintura'],
+    specs: [
+      { label: 'Dureza', value: '9H' },
+      { label: 'Duración', value: 'Hasta 3 años' },
+      { label: 'Contenido', value: '50 ml + aplicador' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Protege la pintura del sol intenso, la lluvia ácida y los rayones finos del lavado.',
+    basePrice: 49990,
+    originalBrand: 'Gyeon',
+    codes: { oem: 'Q2 Pure EVO 50ml', alts: [['Adam’s', 'UV-CER-60'], ['Genérico', 'CER-9H-50'], ['Meguiar’s', 'G230512']] },
+    storeIds: DETAIL_STORES,
+  },
+  {
+    id: 'shampoo-ph',
+    name: 'Shampoo pH neutro 1L + 3 microfibras',
+    category: 'detailing',
+    image: '/images/detailing.png',
+    description: 'Shampoo concentrado pH neutro seguro para ceras y cerámicos, con pack de microfibras 400 GSM.',
+    keywords: ['shampoo', 'lavado', 'detailing', 'microfibra', 'microfibras'],
+    specs: [
+      { label: 'Contenido', value: '1 litro' },
+      { label: 'Microfibras', value: '3 x 400 GSM' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Lava sin quitar la cera o el cerámico y sin dejar marcas de agua.',
+    basePrice: 16990,
+    originalBrand: 'Meguiar’s',
+    codes: { oem: 'G7164', alts: [['Chemical Guys', 'CWS_110'], ['Genérico', 'SH-PH-1L']] },
+    storeIds: DETAIL_STORES,
+  },
+  {
+    id: 'pulidora-orbital',
+    name: 'Pulidora roto-orbital 900W',
+    category: 'detailing',
+    image: '/images/detailing.png',
+    description: 'Pulidora de doble acción con 6 velocidades y plato de 125 mm, ideal para corrección de pintura.',
+    keywords: ['pulidora', 'pulir', 'detailing', 'orbital', 'pulido'],
+    specs: [
+      { label: 'Potencia', value: '900 W' },
+      { label: 'Plato', value: '125 mm' },
+    ],
+    universal: true,
+    fitments: [],
+    solves: 'Corrige rayas, marcas de lavado y pintura opaca en casa, sin riesgo de quemar el barniz.',
+    insights: {
+      certifications: [
+        { code: 'IEC 62841', detail: 'Seguridad de herramientas eléctricas portátiles' },
+        { code: 'CE', detail: 'Conformidad europea de seguridad eléctrica' },
+        { code: 'RoHS', detail: 'Restricción de sustancias peligrosas (2011/65/UE)' },
+      ],
+    },
+    basePrice: 89990,
+    originalBrand: 'Rupes',
+    codes: { oem: 'LHR15 MARK III', alts: [['Maxshine', 'M15 PRO II'], ['Genérico', 'DA-900-125']] },
+    storeIds: DETAIL_STORES.slice(0, 4),
+  },
+]
+
+function ISO9001Cert() {
+  return { code: 'ISO 9001', detail: 'Sistema de gestión de calidad del fabricante' }
+}
+
+const SIDE_LABEL: Record<Side, string> = { Izquierdo: 'lado izquierdo', Derecho: 'lado derecho' }
+
+function expandSides(seed: ProductSeed): ProductSeed[] {
+  if (!seed.sides) return [seed]
+  return (Object.keys(seed.sides) as Side[]).map((side) => ({
+    ...seed,
+    id: `${seed.id}-${side === 'Izquierdo' ? 'izq' : 'der'}`,
+    name: `${seed.name} · ${SIDE_LABEL[side]}`,
+    keywords: [...seed.keywords, side.toLowerCase(), side === 'Izquierdo' ? 'piloto' : 'copiloto'],
+    codes: seed.sides![side],
+    sides: undefined,
+    side,
+  })) as (ProductSeed & { side: Side })[]
+}
+
+function seeded(input: string): number {
+  let h = 2166136261
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return ((h >>> 0) % 10000) / 10000
+}
+
+const roundCLP = (value: number) => Math.max(990, Math.round(value / 1000) * 1000 - 10)
+
+function buildOffers(seed: ProductSeed): Offer[] {
+  const alts = seed.codes.alts
+  return seed.storeIds.map((storeId, index) => {
+    const r1 = seeded(`${seed.id}-${storeId}-price`)
+    const r2 = seeded(`${seed.id}-${storeId}-stock`)
+    const r3 = seeded(`${seed.id}-${storeId}-deal`)
+    const isOriginal = index % 3 === 0
+    const [altBrand, altCode] = alts[index % alts.length]
+    const factor = isOriginal ? 1.25 + r1 * 0.25 : 0.78 + r1 * 0.32
+    const price = roundCLP(seed.basePrice * factor)
+    const inStock = r2 > 0.3
+    const hasDeal = r3 > 0.55
+
+    return {
+      id: `${seed.id}__${storeId}`,
+      productId: seed.id,
+      storeId,
+      brand: isOriginal ? seed.originalBrand : altBrand,
+      partNumber: isOriginal ? seed.codes.oem : altCode,
+      type: isOriginal ? 'original' : 'alternativo',
+      availability: inStock ? 'stock' : 'pedido',
+      stockQty: inStock ? 1 + Math.floor(r2 * 24) : 0,
+      deliveryDays: inStock ? 0 : 3 + Math.floor(r1 * 8),
+      price,
+      previousPrice: hasDeal ? roundCLP(price * (1.12 + r3 * 0.3)) : null,
+      warrantyMonths: isOriginal ? 12 : r1 > 0.5 ? 6 : 3,
+    }
+  })
+}
+
+function toProduct(seed: ProductSeed & { side?: Side }): Product {
+  const { basePrice: _b, originalBrand, codes, storeIds: _s, sides: _sd, solves, insights, ...rest } = seed
+  const defaults = CATEGORY_MAP.get(seed.category)!
+  const partNumbers: PartNumber[] = [
+    { code: codes.oem, brand: originalBrand, type: 'original' },
+    ...codes.alts.map(([brand, code]) => ({ code, brand, type: 'alternativo' as const })),
+  ]
+  return {
+    ...rest,
+    partNumbers,
+    insights: {
+      solves,
+      choose: insights?.choose ?? defaults.choose,
+      why: insights?.why ?? defaults.why,
+      certifications: insights?.certifications ?? defaults.certifications,
+    },
+  }
+}
+
+const EXPANDED = SEEDS.flatMap(expandSides)
+
+export const PRODUCTS: Product[] = EXPANDED.map(toProduct)
+
+export const OFFERS: Offer[] = EXPANDED.flatMap(buildOffers)
+
+export const PRODUCT_MAP = new Map(PRODUCTS.map((p) => [p.id, p]))
+
+export const POPULAR_SEARCHES = ['Pastillas de freno', 'Radio Android', 'Parachoques Yaris', 'Foco Kia Rio', 'Neumático 185/65 R15', 'Kit distribución']
+
+export const EXAMPLE_PART_CODES = ['04465-0D120', 'GDB3604', '92101-H8000', 'W 68/3', 'ILKAR7B11']

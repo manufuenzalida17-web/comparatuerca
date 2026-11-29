@@ -1,0 +1,85 @@
+import { MapPin, MessageCircle, ShoppingCart, Star } from 'lucide-react'
+import { AvailabilityBadge, TypeBadge } from '@/components/compara/offer-badges'
+import { buildWhatsappLink, formatCLP, formatDistance, type EnrichedOffer } from '@/lib/search'
+import type { Vehicle } from '@/lib/types'
+import { cn } from '@/lib/utils'
+
+interface OfferRowProps {
+  offer: EnrichedOffer
+  productName: string
+  vehicle: Vehicle | null
+  isBest?: boolean
+}
+
+export function OfferRow({ offer, productName, vehicle, isBest }: OfferRowProps) {
+  const distance = formatDistance(offer.distanceKm)
+  return (
+    <li
+      className={cn(
+        'grid grid-cols-1 gap-3 rounded-lg border p-3 md:grid-cols-[1.5fr_1fr_1.1fr_auto] md:items-center md:gap-4',
+        isBest ? 'border-primary/50 bg-primary/5' : 'border-border bg-background/40',
+      )}
+    >
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold">{offer.store.name}</span>
+          {isBest && (
+            <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+              Mejor precio
+            </span>
+          )}
+        </div>
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          <MapPin className="size-3.5 shrink-0 text-info" aria-hidden="true" />
+          {offer.store.address}, {offer.store.comuna} · {offer.store.region}
+          {distance && <span className="font-medium text-info"> · a {distance}</span>}
+        </span>
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Star className="size-3.5 fill-primary text-primary" aria-hidden="true" />
+          {offer.store.rating.toFixed(1)} ({offer.store.reviews} reseñas)
+        </span>
+      </div>
+
+      <div className="flex flex-row flex-wrap items-center gap-2 md:flex-col md:items-start">
+        <TypeBadge type={offer.type} />
+        <span className="text-xs text-muted-foreground">{offer.brand}</span>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className="font-display text-2xl font-bold leading-none">{formatCLP(offer.price)}</span>
+          {offer.previousPrice && (
+            <>
+              <span className="text-xs text-muted-foreground line-through">{formatCLP(offer.previousPrice)}</span>
+              <span className="rounded bg-deal px-1.5 py-0.5 text-xs font-bold text-deal-foreground">-{offer.discountPct}%</span>
+            </>
+          )}
+        </div>
+        <AvailabilityBadge availability={offer.availability} stockQty={offer.stockQty} deliveryDays={offer.deliveryDays} />
+      </div>
+
+      <div className="flex gap-2 md:flex-col lg:flex-row">
+        <a
+          href={offer.store.website}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          <ShoppingCart className="size-4" aria-hidden="true" />
+          Comprar
+          <span className="sr-only"> en {offer.store.name} (abre en una pestaña nueva)</span>
+        </a>
+        <a
+          href={buildWhatsappLink(offer, productName, vehicle)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-success/50 bg-success/10 px-4 text-sm font-semibold text-success transition-colors hover:bg-success/20"
+        >
+          <MessageCircle className="size-4" aria-hidden="true" />
+          WhatsApp
+          <span className="sr-only"> a {offer.store.name}</span>
+        </a>
+      </div>
+    </li>
+  )
+}
