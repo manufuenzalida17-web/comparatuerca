@@ -54,7 +54,7 @@ export function OfferRow({ offer, productName, vehicle, side, condition, folio, 
             codeMatched ? 'border-success/50 bg-success/10 text-success' : 'border-border bg-background/60 text-muted-foreground',
           )}
         >
-          <Hashtag className="size-3 shrink-0" aria-hidden="true" />
+          <Hash className="size-3 shrink-0" aria-hidden="true" />
           N° {offer.partNumber} · {offer.brand}
         </span>
         {(side || condition) && (
