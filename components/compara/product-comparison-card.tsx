@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { CheckCircle2, ChevronDown, Eye, Store } from 'lucide-react'
+import { CheckCircle2, ChevronDown, Eye, Hash, Store } from 'lucide-react'
 import { OfferRow } from '@/components/compara/offer-row'
 import { CATEGORY_NAMES } from '@/lib/data/products'
 import { formatCLP, type ProductResult } from '@/lib/search'
@@ -18,7 +18,7 @@ interface ProductComparisonCardProps {
 
 export function ProductComparisonCard({ result, vehicle, onPreview }: ProductComparisonCardProps) {
   const [expanded, setExpanded] = useState(false)
-  const { product, offers, minPrice, bestDiscount } = result
+  const { product, offers, minPrice, bestDiscount, codeMatch } = result
   const maxPrice = Math.max(...offers.map((o) => o.price))
   const visible = expanded ? offers : offers.slice(0, VISIBLE_OFFERS)
   const hidden = offers.length - VISIBLE_OFFERS
@@ -60,7 +60,20 @@ export function ProductComparisonCard({ result, vehicle, onPreview }: ProductCom
                 {product.universal ? 'Universal' : `Compatible con ${vehicle.model} ${vehicle.year}`}
               </span>
             )}
+            {(product.side || product.condition) && (
+              <span>
+                {product.side && <>Lado: <span className="font-medium text-foreground">{product.side}</span></>}
+                {product.side && product.condition && ' · '}
+                {product.condition}
+              </span>
+            )}
           </div>
+          {codeMatch && (
+            <span className="flex w-fit items-center gap-1 rounded border border-success/50 bg-success/10 px-2 py-0.5 font-mono text-xs text-success">
+              <Hashtag className="size-3 shrink-0" aria-hidden="true" />
+              Coincide con tu búsqueda: {codeMatch.code} ({codeMatch.brand})
+            </span>
+          )}
           <button
             type="button"
             onClick={() => onPreview(product.id)}
@@ -94,6 +107,8 @@ export function ProductComparisonCard({ result, vehicle, onPreview }: ProductCom
               offer={offer}
               productName={product.name}
               vehicle={vehicle}
+              side={product.side}
+              condition={product.condition}
               isBest={offer.price === minPrice}
             />
           ))}

@@ -1,6 +1,6 @@
-import { MapPin, MessageCircle, ShoppingCart, Star } from 'lucide-react'
+import { Hash, MapPin, MessageCircle, ShoppingCart, Star } from 'lucide-react'
 import { AvailabilityBadge, TypeBadge } from '@/components/compara/offer-badges'
-import { buildWhatsappLink, formatCLP, formatDistance, type EnrichedOffer } from '@/lib/search'
+import { buildWhatsappLinkWithFolio, buildFolio, formatCLP, formatDistance, type EnrichedOffer } from '@/lib/search'
 import type { Vehicle } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -8,16 +8,21 @@ interface OfferRowProps {
   offer: EnrichedOffer
   productName: string
   vehicle: Vehicle | null
+  side?: string
+  condition?: string
+  folio?: string | null
   isBest?: boolean
 }
 
-export function OfferRow({ offer, productName, vehicle, isBest }: OfferRowProps) {
+export function OfferRow({ offer, productName, vehicle, side, condition, folio, isBest }: OfferRowProps) {
   const distance = formatDistance(offer.distanceKm)
+  const codeMatched = offer.codeMatched
   return (
     <li
       className={cn(
         'grid grid-cols-1 gap-3 rounded-lg border p-3 md:grid-cols-[1.5fr_1fr_1.1fr_auto] md:items-center md:gap-4',
         isBest ? 'border-primary/50 bg-primary/5' : 'border-border bg-background/40',
+        codeMatched && 'ring-1 ring-success/60',
       )}
     >
       <div className="flex flex-col gap-1">
@@ -26,6 +31,11 @@ export function OfferRow({ offer, productName, vehicle, isBest }: OfferRowProps)
           {isBest && (
             <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
               Mejor precio
+            </span>
+          )}
+          {codeMatched && (
+            <span className="rounded bg-success px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-success-foreground">
+              Código buscado
             </span>
           )}
         </div>
@@ -38,11 +48,26 @@ export function OfferRow({ offer, productName, vehicle, isBest }: OfferRowProps)
           <Star className="size-3.5 fill-primary text-primary" aria-hidden="true" />
           {offer.store.rating.toFixed(1)} ({offer.store.reviews} reseñas)
         </span>
+        <span
+          className={cn(
+            'flex w-fit items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-xs',
+            codeMatched ? 'border-success/50 bg-success/10 text-success' : 'border-border bg-background/60 text-muted-foreground',
+          )}
+        >
+          <Hashtag className="size-3 shrink-0" aria-hidden="true" />
+          N° {offer.partNumber} · {offer.brand}
+        </span>
+        {(side || condition) && (
+          <span className="text-xs text-muted-foreground">
+            {side && <>Lado: <span className="font-medium text-foreground">{side}</span></>}
+            {side && condition && ' · '}
+            {condition && <>{condition}</>}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-row flex-wrap items-center gap-2 md:flex-col md:items-start">
         <TypeBadge type={offer.type} />
-        <span className="text-xs text-muted-foreground">{offer.brand}</span>
       </div>
 
       <div className="flex flex-col gap-1">
@@ -70,8 +95,7 @@ export function OfferRow({ offer, productName, vehicle, isBest }: OfferRowProps)
           <span className="sr-only"> en {offer.store.name} (abre en una pestaña nueva)</span>
         </a>
         <a
-          href={buildWhatsappLink(offer, productName, vehicle)}
-          target="_blank"
+          href={buildWhatsappLinkWithFolio(offer, productName, vehicle, folio ?? null)}          target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-success/50 bg-success/10 px-4 text-sm font-semibold text-success transition-colors hover:bg-success/20"
         >

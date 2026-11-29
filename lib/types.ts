@@ -109,6 +109,13 @@ export interface Coordinates {
 
 export type SortOption = 'precio-asc' | 'precio-desc' | 'descuento' | 'cercania'
 
+export interface TireFilters {
+  widths: string[]
+  profiles: string[]
+  rims: string[]
+  usages: string[]
+}
+
 export interface Filters {
   region: string
   comuna: string
@@ -116,4 +123,6 @@ export interface Filters {
   availability: Availability[]
   onlyDeals: boolean
   sort: SortOption
+  group: GroupId | null
+  tires: TireFilters
 }

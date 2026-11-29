@@ -108,6 +108,53 @@ export function searchCatalog(params: {
   )
 }
 
+export interface TireSpec {
+  width: string
+  profile: string
+  rim: string
+  usage: string
+}
+
+const TIRE_MEASURE_RE = /(\d{3})\s*\/\s*(\d{2,3})\s*R?(\d{2})/i
+const TIRE_USAGES = [
+  { keys: ['a/t', 'at', 'todo terreno', 'mixto'], usage: 'A/T (todo terreno)' },
+  { keys: ['m/t', 'mt', 'barro'], usage: 'M/T (barro)' },
+  { keys: ['h/t', 'ht', 'ciudad', 'carretera', 'suv'], usage: 'H/T (ciudad/ruta)' },
+  { keys: ['deportivo', 'alto desempeño', 'alto desempeno'], usage: 'Alto desempeño' },
+]
+
+export function parseTireSpec(product: Product): TireSpec | null {
+  const text = [product.name, product.description, ...product.keywords].join(' ')
+  const match = text.match(TIRE_MEASURE_RE)
+  if (!match) return null
+  const lowered = text.toLowerCase()
+  let usage = 'H/T (ciudad/ruta)'
+  for (const u of TIRE_USAGES) {
+    if (u.keys.some((k) => lowered.includes(k))) {
+      usage = u.usage
+      break
+    }
+  }
+  return { width: match[1], profile: match[2], rim: match[3], usage }
+}
+
+export const TIRE_FILTER_OPTIONS = {
+  widths: ['165', '185', '195', '205', '215', '225', '235', '245', '255', '265'],
+  profiles: ['55', '60', '65', '70', '75'],
+  rims: ['15', '16', '17', '18', '20'],
+  usages: ['H/T (ciudad/ruta)', 'A/T (todo terreno)', 'M/T (barro)', 'Alto desempeño'],
+}
+
+function matchesTireFilters(product: Product, tire: TireFilters): boolean {
+  const spec = parseTireSpec(product)
+  if (!spec) return false
+  if (tire.widths.length > 0 && !tire.widths.includes(spec.width)) return false
+  if (tire.profiles.length > 0 && !tire.profiles.includes(spec.profile)) return false
+  if (tire.rims.length > 0 && !tire.rims.includes(spec.rim)) return false
+  if (tire.usages.length > 0 && !tire.usages.includes(spec.usage)) return false
+  return true
+}
+
 export function countByGroup(results: ProductResult[]) {
   const counts: Record<GroupId, number> = { mecanica: 0, carroceria: 0, neumaticos: 0, accesorios: 0 }
   for (const r of results) counts[categoryGroup(r.product.category)]++
@@ -122,10 +169,16 @@ export function searchProducts(params: {
   origin: Coordinates | null
 }): ProductResult[] {
   const { query, category, vehicle, filters, origin } = params
+  const tireActive =
+    filters.tires.widths.length > 0 ||
+    filters.tires.profiles.length > 0 ||
+    filters.tires.rims.length > 0 ||
+    filters.tires.usages.length > 0
 
   const results: ProductResult[] = []
   for (const product of PRODUCTS) {
     if (category && product.category !== category) continue
+    if (tireActive && product.category === 'neumaticos' && !matchesTireFilters(product, filters.tires)) continue
     const codeMatch = findCodeMatch(product, query)
     if (!codeMatch && !matchesText(product, query)) continue
     if (!isCompatible(product, vehicle)) continue
@@ -172,8 +225,35 @@ export function getTopDeals(limit: number): EnrichedOffer[] {
     .slice(0, limit)
 }
 
+export function buildFolio(): string {
+  const now = new Date()
+  const ymd = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('')
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  let suffix = ''
+  for (let i = 0; i < 4; i++) {
+    suffix += alphabet[Math.floor(Math.random() * alphabet.length)]
+  }
+  return `CT-${ymd}-${suffix}`
+}
+
 export function buildWhatsappLink(offer: EnrichedOffer, productName: string, vehicle: Vehicle | null) {
   const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}` : ''
   const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}. ¿Está disponible?`
+  return `https://wa.me/${offer.store.whatsapp}?text=${encodeURIComponent(text)}`
+}
+
+export function buildWhatsappLinkWithFolio(
+  offer: EnrichedOffer,
+  productName: string,
+  vehicle: Vehicle | null,
+  folio: string | null,
+) {
+  const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}` : ''
+  const folioText = folio ? ` Folio de consulta: ${folio}.` : ''
+  const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}${folioText} ¿Está disponible?`
   return `https://wa.me/${offer.store.whatsapp}?text=${encodeURIComponent(text)}`
 }

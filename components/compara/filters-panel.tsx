@@ -1,10 +1,12 @@
 'use client'
 
-import { LocateFixed, Loader2 } from 'lucide-react'
+import { Loader2, LocateFixed } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FieldSelect } from '@/components/compara/field-select'
+import { GROUPS } from '@/lib/data/products'
 import { REGIONS } from '@/lib/data/locations'
-import type { Availability, Filters, PartType, SortOption } from '@/lib/types'
+import { TIRE_FILTER_OPTIONS } from '@/lib/search'
+import type { Availability, Filters, GroupId, PartType, SortOption } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface FiltersPanelProps {
@@ -21,6 +23,13 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'descuento', label: 'Mayor descuento' },
   { value: 'cercania', label: 'Más cercana' },
 ]
+
+const GROUP_TONES: Record<GroupId, string> = {
+  mecanica: 'border-primary bg-primary/15 text-primary',
+  carroceria: 'border-info bg-info/15 text-info',
+  neumaticos: 'border-success bg-success/15 text-success',
+  accesorios: 'border-deal bg-deal/15 text-deal',
+}
 
 function toggle<T>(list: T[], value: T) {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
@@ -45,9 +54,28 @@ function Chip({ active, onClick, children, tone }: { active: boolean; onClick: (
 export function FiltersPanel({ filters, onChange, onLocate, locating, locationMessage }: FiltersPanelProps) {
   const comunas = REGIONS.find((r) => r.name === filters.region)?.comunas ?? []
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
+  const setTires = (patch: Partial<Filters['tires']>) => onChange({ ...filters, tires: { ...filters.tires, ...patch } })
+  const tireActive =
+    filters.tires.widths.length > 0 || filters.tires.profiles.length > 0 || filters.tires.rims.length > 0 || filters.tires.usages.length > 0
 
   return (
     <aside aria-label="Filtros" className="flex flex-col gap-6 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-20">
+      <div className="flex flex-col gap-3">
+        <h3 className="font-display text-lg font-bold uppercase tracking-wide">Categoría rápida</h3>
+        <div className="flex flex-wrap gap-2">
+          {GROUPS.map((g) => (
+            <Chip
+              key={g.id}
+              active={filters.group === g.id}
+              onClick={() => set({ group: filters.group === g.id ? null : g.id })}
+              tone={GROUP_TONES[g.id]}
+            >
+              {g.shortName}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
       <div className="flex flex-col gap-3">
         <h3 className="font-display text-lg font-bold uppercase tracking-wide">Ubicación</h3>
         <FieldSelect
@@ -97,6 +125,84 @@ export function FiltersPanel({ filters, onChange, onLocate, locating, locationMe
               {t === 'original' ? 'Original' : 'Alternativo'}
             </Chip>
           ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/40 p-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-lg font-bold uppercase tracking-wide">Neumáticos</h3>
+          {tireActive && (
+            <button
+              type="button"
+              onClick={() => setTires({ widths: [], profiles: [], rims: [], usages: [] })}
+              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Limpiar
+            </button>
+          )}
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Medida en formato ancho/perfil/aro. Se combina con la búsqueda y las categorías rápidas.
+        </p>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Ancho</span>
+          <div className="flex flex-wrap gap-1.5">
+            {TIRE_FILTER_OPTIONS.widths.map((w) => (
+              <Chip
+                key={w}
+                active={filters.tires.widths.includes(w)}
+                onClick={() => setTires({ widths: toggle(filters.tires.widths, w) })}
+                tone="border-primary bg-primary/15 text-primary"
+              >
+                {w}
+              </Chip>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Perfil</span>
+          <div className="flex flex-wrap gap-1.5">
+            {TIRE_FILTER_OPTIONS.profiles.map((p) => (
+              <Chip
+                key={p}
+                active={filters.tires.profiles.includes(p)}
+                onClick={() => setTires({ profiles: toggle(filters.tires.profiles, p) })}
+                tone="border-primary bg-primary/15 text-primary"
+              >
+                {p}
+              </Chip>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Aro</span>
+          <div className="flex flex-wrap gap-1.5">
+            {TIRE_FILTER_OPTIONS.rims.map((r) => (
+              <Chip
+                key={r}
+                active={filters.tires.rims.includes(r)}
+                onClick={() => setTires({ rims: toggle(filters.tires.rims, r) })}
+                tone="border-primary bg-primary/15 text-primary"
+              >
+                R{r}
+              </Chip>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Tipo de uso</span>
+          <div className="flex flex-wrap gap-1.5">
+            {TIRE_FILTER_OPTIONS.usages.map((u) => (
+              <Chip
+                key={u}
+                active={filters.tires.usages.includes(u)}
+                onClick={() => setTires({ usages: toggle(filters.tires.usages, u) })}
+                tone="border-success bg-success/15 text-success"
+              >
+                {u}
+              </Chip>
+            ))}
+          </div>
         </div>
       </div>
 

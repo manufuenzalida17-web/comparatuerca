@@ -1,11 +1,12 @@
 'use client'
 
 import Image from 'next/image'
-import { AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, BadgeCheck, CheckCircle2, FileText, ShieldCheck, Wrench } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { OfferRow } from '@/components/compara/offer-row'
 import { CATEGORY_NAMES, OFFERS, PRODUCT_MAP } from '@/lib/data/products'
-import { enrichOffer, formatCLP, isCompatible, sortOffers } from '@/lib/search'
+import { buildFolio, enrichOffer, formatCLP, isCompatible, sortOffers } from '@/lib/search'
+import { useEffect, useState } from 'react'
 import type { Coordinates, Vehicle } from '@/lib/types'
 
 interface ProductPreviewDialogProps {
@@ -13,6 +14,37 @@ interface ProductPreviewDialogProps {
   vehicle: Vehicle | null
   origin: Coordinates | null
   onClose: () => void
+}
+
+function InsightBlock({
+  icon: Icon,
+  title,
+  items,
+  numbered,
+}: {
+  icon: typeof Wrench
+  title: string
+  items: string[]
+  numbered?: boolean
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-background/40 p-4">
+      <h5 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-foreground">
+        <Icon className="size-4 text-primary" aria-hidden="true" />
+        {title}
+      </h5>
+      <ul className="flex flex-col gap-2">
+        {items.map((item, i) => (
+          <li key={i} className="flex gap-2 text-sm leading-relaxed text-muted-foreground">
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-[10px] font-bold text-primary">
+              {numbered ? i + 1 : '•'}
+            </span>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: ProductPreviewDialogProps) {
@@ -26,6 +58,12 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
   const best = offers[0]
   const compatible = product ? isCompatible(product, vehicle) : true
   const savings = offers.length > 1 ? offers[offers.length - 1].price - offers[0].price : 0
+  const [folio, setFolio] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (productId) setFolio(buildFolio())
+    else setFolio(null)
+  }, [productId])
 
   return (
     <Dialog open={!!product} onOpenChange={(open) => !open && onClose()}>
@@ -42,6 +80,21 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
                   {product.name}
                 </DialogTitle>
                 <DialogDescription className="text-sm leading-relaxed">{product.description}</DialogDescription>
+
+                {(product.side || product.condition) && (
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {product.side && (
+                      <span className="rounded-md border border-info/40 bg-info/10 px-2 py-1 font-medium text-info">
+                        Lado: {product.side}
+                      </span>
+                    )}
+                    {product.condition && (
+                      <span className="rounded-md border border-primary/40 bg-primary/10 px-2 py-1 font-medium text-primary">
+                        {product.condition}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex flex-col gap-1 rounded-lg border border-primary/40 bg-primary/5 p-3">
                   <span className="text-xs uppercase tracking-wider text-muted-foreground">Mejor precio</span>
@@ -92,10 +145,41 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
               </div>
             )}
 
+            <div className="flex flex-col gap-4 border-t border-border p-6">
+              <h4 className="font-display text-xl font-bold uppercase tracking-wide">Detalles del producto</h4>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <InsightBlock icon={Wrench} title="Qué resuelve en tu auto" items={[product.insights.solves]} />
+                <InsightBlock icon={FileText} title="Lo que define tu elección" items={product.insights.choose} numbered />
+                <InsightBlock icon={BadgeCheck} title="Por qué conviene elegirlo" items={product.insights.why} />
+                <div className="rounded-xl border border-border bg-background/40 p-4">
+                  <h5 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-foreground">
+                    <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+                    Certificaciones y normas que lo avalan
+                  </h5>
+                  <ul className="flex flex-col gap-2">
+                    {product.insights.certifications.map((cert) => (
+                      <li key={cert.code} className="flex flex-col rounded-lg border border-border bg-card/60 px-3 py-2">
+                        <span className="text-xs font-bold uppercase tracking-wide text-primary">{cert.code}</span>
+                        <span className="text-xs leading-relaxed text-muted-foreground">{cert.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
             <div className="border-t border-border p-6">
-              <h4 className="mb-3 font-display text-xl font-bold uppercase tracking-wide">
-                Comparar en {offers.length} tiendas
-              </h4>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-display text-xl font-bold uppercase tracking-wide">
+                  Comparar en {offers.length} tiendas
+                </h4>
+                {folio && (
+                  <span className="flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 font-mono text-xs font-semibold text-primary">
+                    <FileText className="size-3.5" aria-hidden="true" />
+                    Folio {folio}
+                  </span>
+                )}
+              </div>
               <ul className="flex flex-col gap-2">
                 {offers.map((offer) => (
                   <OfferRow
@@ -103,10 +187,17 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
                     offer={offer}
                     productName={product.name}
                     vehicle={vehicle}
+                    side={product.side}
+                    condition={product.condition}
+                    folio={folio}
                     isBest={offer.price === best.price}
                   />
                 ))}
               </ul>
+              <p className="mt-4 rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                Cada consulta genera un folio único que se incluye automáticamente en el mensaje de WhatsApp a la tienda.
+                Compara Tuerca no procesa pagos: la compra se concretan directamente con la tienda aliada.
+              </p>
             </div>
           </div>
         )}

@@ -22,6 +22,8 @@ const INITIAL_FILTERS: Filters = {
   availability: [],
   onlyDeals: false,
   sort: 'precio-asc',
+  group: null,
+  tires: { widths: [], profiles: [], rims: [], usages: [] },
 }
 
 export function CompareApp() {
@@ -88,7 +90,6 @@ export function CompareApp() {
       : vehicle
         ? `Productos para tu ${vehicle.make} ${vehicle.model}`
         : 'Compara productos'
-
   return (
     <>
       <SiteHeader locationLabel={locationLabel} />
@@ -120,6 +121,7 @@ export function CompareApp() {
                   onClick={() => {
                     setQuery('')
                     setCategory(null)
+                    setFilters((f) => ({ ...INITIAL_FILTERS, sort: f.sort }))
                   }}
                   className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
