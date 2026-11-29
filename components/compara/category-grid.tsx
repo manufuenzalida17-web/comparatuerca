@@ -1,15 +1,51 @@
-import { AudioLines, Lightbulb, Radio, Sparkles, Speaker, Wrench, type LucideIcon } from 'lucide-react'
-import { CATEGORIES } from '@/lib/data/products'
+import {
+  AudioLines,
+  Car,
+  CircleDot,
+  Disc3,
+  DoorOpen,
+  Fan,
+  Gauge,
+  LifeBuoy,
+  Lightbulb,
+  Radio,
+  Sparkles,
+  Speaker,
+  Square,
+  Thermometer,
+  Wind,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
+import { CATEGORIES, GROUP_MAP, categoryGroup } from '@/lib/data/products'
 import type { CategoryId } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
+const MECHANICAL_TONE = 'text-primary bg-primary/10 group-hover:border-primary'
+const BODY_TONE = 'text-info bg-info/10 group-hover:border-info'
+const ACCESSORY_TONE = 'text-deal bg-deal/10 group-hover:border-deal'
+
 const ICONS: Record<CategoryId, { icon: LucideIcon; tone: string }> = {
-  repuestos: { icon: Wrench, tone: 'text-primary bg-primary/10 group-hover:border-primary' },
-  radios: { icon: Radio, tone: 'text-info bg-info/10 group-hover:border-info' },
-  parlantes: { icon: Speaker, tone: 'text-deal bg-deal/10 group-hover:border-deal' },
-  audio: { icon: AudioLines, tone: 'text-primary bg-primary/10 group-hover:border-primary' },
-  luces: { icon: Lightbulb, tone: 'text-info bg-info/10 group-hover:border-info' },
-  detailing: { icon: Sparkles, tone: 'text-deal bg-deal/10 group-hover:border-deal' },
+  frenos: { icon: Disc3, tone: MECHANICAL_TONE },
+  suspension: { icon: LifeBuoy, tone: MECHANICAL_TONE },
+  motor: { icon: Wrench, tone: MECHANICAL_TONE },
+  refrigeracion: { icon: Thermometer, tone: MECHANICAL_TONE },
+  filtros: { icon: Fan, tone: MECHANICAL_TONE },
+  encendido: { icon: Zap, tone: MECHANICAL_TONE },
+  parachoques: { icon: Car, tone: BODY_TONE },
+  focos: { icon: Lightbulb, tone: BODY_TONE },
+  espejos: { icon: Square, tone: BODY_TONE },
+  capo: { icon: Gauge, tone: BODY_TONE },
+  guardafangos: { icon: Square, tone: BODY_TONE },
+  rejillas: { icon: Wind, tone: BODY_TONE },
+  manillas: { icon: DoorOpen, tone: BODY_TONE },
+  neumaticos: { icon: CircleDot, tone: MECHANICAL_TONE },
+  radios: { icon: Radio, tone: ACCESSORY_TONE },
+  parlantes: { icon: Speaker, tone: ACCESSORY_TONE },
+  audio: { icon: AudioLines, tone: ACCESSORY_TONE },
+  luces: { icon: Lightbulb, tone: ACCESSORY_TONE },
+  detailing: { icon: Sparkles, tone: ACCESSORY_TONE },
 }
 
 interface CategoryGridProps {
@@ -36,7 +72,7 @@ export function CategoryGrid({ active, onSelect }: CategoryGridProps) {
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {CATEGORIES.map((cat) => {
-          const { icon: Icon, tone } = ICONS[cat.id]
+          const { icon: Icon, tone } = ICONS[cat.id] ?? { icon: Wrench, tone: MECHANICAL_TONE }
           const isActive = active === cat.id
           return (
             <button
@@ -54,7 +90,9 @@ export function CategoryGrid({ active, onSelect }: CategoryGridProps) {
               </span>
               <span className="flex flex-col gap-0.5">
                 <span className="font-semibold leading-tight">{cat.name}</span>
-                <span className="text-xs leading-snug text-muted-foreground">{cat.description}</span>
+                <span className="text-xs leading-snug text-muted-foreground">
+                  {GROUP_MAP.get(categoryGroup(cat.id))?.shortName}
+                </span>
               </span>
             </button>
           )

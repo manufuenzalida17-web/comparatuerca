@@ -39,7 +39,7 @@ export function CompareApp() {
   const showResults = query.trim().length > 0 || category !== null || vehicle !== null
 
   const results = useMemo(
-    () => searchCatalog({ query, category, vehicle, filters, origin }),
+    () => searchCatalog({ query, category, group: null, vehicle, filters, origin }),
     [query, category, vehicle, filters, origin],
   )
 

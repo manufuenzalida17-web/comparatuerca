@@ -1,7 +1,7 @@
 import { CATEGORY_MAP } from '@/lib/data/categories'
 import type { Fitment, Offer, PartNumber, Product, ProductInsights, Side } from '@/lib/types'
 
-export { CATEGORIES, CATEGORY_NAMES, GROUPS } from '@/lib/data/categories'
+export { CATEGORIES, CATEGORY_NAMES, GROUPS, GROUP_MAP, categoryGroup } from '@/lib/data/categories'
 
 const f = (make: string, model: string, from: number, to: number): Fitment => ({ make, model, from, to })
 

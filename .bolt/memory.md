@@ -1,0 +1,32 @@
+# Project memory
+
+## Product intent & audience
+
+- Next.js auto parts catalog/store app
+- Catalog spans 19 categories (frenos, suspensión, motor, neumáticos, radios, detailing, etc.)
+- Categories grouped by type: mecánica, carrocería, neumáticos, accesorios y audio
+- UI language: Spanish
+
+## Brand personality & voice
+
+- Practical, automotive-focused; terse technical Spanish in UI labels and category names
+
+## Visual design & UX direction
+
+- Home includes a categories grid; each card shows an icon + tone/color and a group label
+- Icons and colors are keyed per-category with a safe fallback for missing mappings
+- Catalog view supports search/filtering by category and group
+- Avoid keying UI maps by stale/old category ids — always align with real catalog data to prevent undefined lookups
+
+## Decisions, constraints & rationale
+
+- Dependencies installed and dev server runs in-environment automatically
+- Fixed TypeError: CATEGORY_META icon lookups were keyed by non-existent old ids (e.g. `repuestos`); remapped to all 19 real categories with fallback
+- Category cards no longer read a non-existent `description` field; now display group name instead
+- Search function parameter (`grupo`) defaulted to neutral value so Home can call it without passing group
+- Both type check and full production build pass clean
+
+## Open questions & assumptions
+
+- Assumption: group classification (mecánica/carrocería/neumáticos/accesorios y audio) is the canonical grouping scheme
+- Unclear whether category list is static or fetched dynamically; current fix hardcodes the 19 known categories
