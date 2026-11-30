@@ -23,7 +23,7 @@ const INITIAL_FILTERS: Filters = {
   onlyDeals: false,
   sort: 'precio-asc',
   group: null,
-  tires: { widths: [], profiles: [], rims: [], usages: [] },
+  tires: { widths: [], profiles: [], rims: [], usages: [], standards: [] },
 }
 
 export function CompareApp() {
@@ -148,7 +148,7 @@ export function CompareApp() {
                     <SearchX className="size-10 text-muted-foreground" aria-hidden="true" />
                     <p className="font-semibold">No encontramos ofertas con esos filtros</p>
                     <p className="max-w-md text-sm text-muted-foreground">
-                      Prueba otra región, quita filtros o busca términos como “pastillas”, “radio android” o “led h4”.
+                      Prueba otra región, quita filtros o busca por nombre (“pastillas”, “radio android”) o por código OEM / número de parte (ej. “04465-0D120”, “GDB3604”).
                     </p>
                     <button
                       type="button"

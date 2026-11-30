@@ -114,6 +114,7 @@ export interface TireFilters {
   profiles: string[]
   rims: string[]
   usages: string[]
+  standards: string[]
 }
 
 export interface Filters {

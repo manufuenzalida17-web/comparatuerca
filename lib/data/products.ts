@@ -50,12 +50,12 @@ interface ProductSeed extends Omit<Product, 'partNumbers' | 'insights' | 'side'>
   storeIds: string[]
 }
 
-const PARTS_STORES = ['diez-julio', 'autopartes-matta', 'frenos-sur', 'tuerca-maipu', 'florida-motor', 'repuestos-norte', 'serena-centro', 'temuco-lubri', 'talca-frenos']
-const BODY_STORES = ['autopartes-matta', 'diez-julio', 'tuerca-maipu', 'florida-motor', 'serena-centro', 'temuco-lubri', 'talca-frenos', 'frenos-sur']
-const TIRE_STORES = ['diez-julio', 'autopartes-matta', 'tuerca-maipu', 'florida-motor', 'repuestos-norte', 'serena-centro', 'temuco-lubri', 'talca-frenos']
-const AUDIO_STORES = ['caraudio-providencia', 'sonido-vina', 'audio-pmontt', 'tuerca-maipu', 'neon-conce', 'diez-julio', 'repuestos-norte']
-const LIGHT_STORES = ['led-chile', 'neon-conce', 'caraudio-providencia', 'diez-julio', 'sonido-vina', 'tuerca-maipu', 'serena-centro']
-const DETAIL_STORES = ['detail-nunoa', 'brillo-valpo', 'tuerca-maipu', 'led-chile', 'temuco-lubri', 'neon-conce']
+const PARTS_STORES = ['boston-stgo', 'rahn-stgo', 'acce-stgo', 'boston-vina', 'rahn-valpo', 'acce-serena', 'acce-antof', 'acce-talca', 'rahn-temuco']
+const BODY_STORES = ['boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue', 'rahn-valpo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-serena', 'acce-conce', 'acce-talca']
+const TIRE_STORES = ['boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue', 'rahn-valpo', 'acce-serena', 'acce-antof', 'acce-talca']
+const AUDIO_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'acce-conce', 'acce-antof', 'boston-stgo']
+const LIGHT_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'boston-stgo', 'boston-vina']
+const DETAIL_STORES = ['acce-stgo', 'acce-vina', 'acce-valpo', 'acce-conce', 'acce-temuco', 'acce-talca']
 
 const SEEDS: ProductSeed[] = [
   // ───────── Mecánica · Frenos

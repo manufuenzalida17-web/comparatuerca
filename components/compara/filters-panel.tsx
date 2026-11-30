@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { FieldSelect } from '@/components/compara/field-select'
 import { GROUPS } from '@/lib/data/products'
 import { REGIONS } from '@/lib/data/locations'
-import { TIRE_FILTER_OPTIONS } from '@/lib/search'
+import { TIRE_FILTER_OPTIONS, TIRE_STANDARD_LABELS } from '@/lib/search'
 import type { Availability, Filters, GroupId, PartType, SortOption } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -56,7 +56,7 @@ export function FiltersPanel({ filters, onChange, onLocate, locating, locationMe
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
   const setTires = (patch: Partial<Filters['tires']>) => onChange({ ...filters, tires: { ...filters.tires, ...patch } })
   const tireActive =
-    filters.tires.widths.length > 0 || filters.tires.profiles.length > 0 || filters.tires.rims.length > 0 || filters.tires.usages.length > 0
+    filters.tires.widths.length > 0 || filters.tires.profiles.length > 0 || filters.tires.rims.length > 0 || filters.tires.usages.length > 0 || filters.tires.standards.length > 0
 
   return (
     <aside aria-label="Filtros" className="flex flex-col gap-6 rounded-xl border border-border bg-card p-5 lg:sticky lg:top-20">
@@ -134,7 +134,7 @@ export function FiltersPanel({ filters, onChange, onLocate, locating, locationMe
           {tireActive && (
             <button
               type="button"
-              onClick={() => setTires({ widths: [], profiles: [], rims: [], usages: [] })}
+              onClick={() => setTires({ widths: [], profiles: [], rims: [], usages: [], standards: [] })}
               className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               Limpiar
@@ -185,6 +185,21 @@ export function FiltersPanel({ filters, onChange, onLocate, locating, locationMe
                 tone="border-primary bg-primary/15 text-primary"
               >
                 R{r}
+              </Chip>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Normas y certificación</span>
+          <div className="flex flex-wrap gap-1.5">
+            {TIRE_STANDARD_LABELS.map((s) => (
+              <Chip
+                key={s}
+                active={filters.tires.standards.includes(s)}
+                onClick={() => setTires({ standards: toggle(filters.tires.standards, s) })}
+                tone="border-info bg-info/15 text-info"
+              >
+                {s}
               </Chip>
             ))}
           </div>

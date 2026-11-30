@@ -64,7 +64,7 @@ function matchesText(product: Product, query: string) {
   const tokens = normalize(query).split(/\s+/).filter((t) => t.length > 1)
   if (tokens.length === 0) return true
   const haystack = normalize(
-    [product.name, CATEGORY_NAMES[product.category], ...product.keywords, ...product.partNumbers.map((p) => p.brand)].join(' '),
+    [product.name, CATEGORY_NAMES[product.category], ...product.keywords, ...product.partNumbers.map((p) => p.brand), ...product.partNumbers.map((p) => p.code)].join(' '),
   )
   return tokens.every((t) => haystack.includes(t) || haystack.includes(t.replace(/s$/, '')))
 }
@@ -145,6 +145,15 @@ export const TIRE_FILTER_OPTIONS = {
   usages: ['H/T (ciudad/ruta)', 'A/T (todo terreno)', 'M/T (barro)', 'Alto desempeño'],
 }
 
+export const TIRE_STANDARD_LABELS = ['DOT', 'UTQG', 'IATF'] as const
+
+const TIRE_STANDARDS: Record<string, string[]> = {
+  'neumatico-185-65-r15': ['DOT', 'UTQG', 'IATF'],
+  'neumatico-205-55-r16': ['DOT', 'UTQG', 'IATF'],
+  'neumatico-225-65-r17': ['DOT', 'UTQG', 'IATF'],
+  'neumatico-265-65-r17-at': ['DOT', 'IATF'],
+}
+
 function matchesTireFilters(product: Product, tire: TireFilters): boolean {
   const spec = parseTireSpec(product)
   if (!spec) return false
@@ -152,6 +161,10 @@ function matchesTireFilters(product: Product, tire: TireFilters): boolean {
   if (tire.profiles.length > 0 && !tire.profiles.includes(spec.profile)) return false
   if (tire.rims.length > 0 && !tire.rims.includes(spec.rim)) return false
   if (tire.usages.length > 0 && !tire.usages.includes(spec.usage)) return false
+  if (tire.standards.length > 0) {
+    const productStandards = TIRE_STANDARDS[product.id] ?? []
+    if (!tire.standards.every((s) => productStandards.includes(s))) return false
+  }
   return true
 }
 
@@ -173,7 +186,8 @@ export function searchProducts(params: {
     filters.tires.widths.length > 0 ||
     filters.tires.profiles.length > 0 ||
     filters.tires.rims.length > 0 ||
-    filters.tires.usages.length > 0
+    filters.tires.usages.length > 0 ||
+    filters.tires.standards.length > 0
 
   const results: ProductResult[] = []
   for (const product of PRODUCTS) {

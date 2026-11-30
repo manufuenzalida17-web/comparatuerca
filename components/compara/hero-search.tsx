@@ -240,7 +240,7 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch }: HeroSearchPro
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="¿Qué buscas? Ej: pastillas de freno, radio Android..."
+                  placeholder="¿Qué buscas? Ej: pastillas de freno, radio Android o código OEM como 04465-0D120..."
                   className="h-14 w-full rounded-xl border border-input bg-background/60 pl-12 pr-4 text-base placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                 />
               </div>
