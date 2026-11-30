@@ -23,6 +23,7 @@ const INITIAL_FILTERS: Filters = {
   onlyDeals: false,
   sort: 'precio-asc',
   group: null,
+  scale: null,
   tires: { widths: [], profiles: [], rims: [], usages: [], standards: [] },
 }
 

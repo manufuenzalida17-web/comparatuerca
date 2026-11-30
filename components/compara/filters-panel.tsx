@@ -113,6 +113,26 @@ export function FiltersPanel({ filters, onChange, onLocate, locating, locationMe
       </div>
 
       <div className="flex flex-col gap-3">
+        <h3 className="font-display text-lg font-bold uppercase tracking-wide">Tipo de tienda</h3>
+        <div className="flex flex-wrap gap-2">
+          <Chip
+            active={filters.scale === 'cadena'}
+            onClick={() => set({ scale: filters.scale === 'cadena' ? null : 'cadena' })}
+            tone="border-primary bg-primary/15 text-primary"
+          >
+            Gran cadena
+          </Chip>
+          <Chip
+            active={filters.scale === 'pyme'}
+            onClick={() => set({ scale: filters.scale === 'pyme' ? null : 'pyme' })}
+            tone="border-info bg-info/15 text-info"
+          >
+            Pyme / Local especializado
+          </Chip>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-3">
         <h3 className="font-display text-lg font-bold uppercase tracking-wide">Tipo de repuesto</h3>
         <div className="flex flex-wrap gap-2">
           {(['original', 'alternativo'] as PartType[]).map((t) => (

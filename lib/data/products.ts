@@ -50,12 +50,12 @@ interface ProductSeed extends Omit<Product, 'partNumbers' | 'insights' | 'side'>
   storeIds: string[]
 }
 
-const PARTS_STORES = ['boston-stgo', 'rahn-stgo', 'acce-stgo', 'boston-vina', 'rahn-valpo', 'acce-serena', 'acce-antof', 'acce-talca', 'rahn-temuco']
-const BODY_STORES = ['boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue', 'rahn-valpo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-serena', 'acce-conce', 'acce-talca']
-const TIRE_STORES = ['boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue', 'rahn-valpo', 'acce-serena', 'acce-antof', 'acce-talca']
-const AUDIO_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'acce-conce', 'acce-antof', 'boston-stgo']
-const LIGHT_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'boston-stgo', 'boston-vina']
-const DETAIL_STORES = ['acce-stgo', 'acce-vina', 'acce-valpo', 'acce-conce', 'acce-temuco', 'acce-talca']
+const PARTS_STORES = ['boston-stgo', 'rahn-stgo', 'acce-stgo', 'boston-vina', 'rahn-valpo', 'acce-serena', 'acce-antof', 'acce-talca', 'rahn-temuco', 'pyme-repu-independencia', 'pyme-frenos-maipu', 'pyme-taller-puentehondo', 'pyme-repu-villalemana', 'pyme-repu-antof', 'pyme-repu-talca', 'pyme-repu-conce']
+const BODY_STORES = ['boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue', 'rahn-valpo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-serena', 'acce-conce', 'acce-talca', 'pyme-repu-villalemana', 'pyme-repu-independencia', 'pyme-repu-conce', 'pyme-repu-talca']
+const TIRE_STORES = ['chileneumaticos-stgo', 'chileneumaticos-valpo', 'zs-motor-stgo', 'zs-motor-vina', 'boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue', 'pyme-vulca-quilpue', 'pyme-neu-vina', 'pyme-vulca-stgo', 'pyme-neu-serena']
+const AUDIO_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'acce-conce', 'acce-antof', 'boston-stgo', 'pyme-audio-valpo', 'pyme-led-villalemana', 'pyme-audio-pmontt']
+const LIGHT_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'boston-stgo', 'boston-vina', 'pyme-led-villalemana', 'pyme-audio-valpo']
+const DETAIL_STORES = ['acce-stgo', 'acce-vina', 'acce-valpo', 'acce-conce', 'acce-temuco', 'acce-talca', 'pyme-audio-valpo', 'pyme-led-villalemana']
 
 const SEEDS: ProductSeed[] = [
   // ───────── Mecánica · Frenos

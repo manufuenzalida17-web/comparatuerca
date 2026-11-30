@@ -79,6 +79,7 @@ export interface Store {
   rating: number
   reviews: number
   hours: string
+  scale: 'cadena' | 'pyme'
 }
 
 export interface Offer {
@@ -125,5 +126,6 @@ export interface Filters {
   onlyDeals: boolean
   sort: SortOption
   group: GroupId | null
+  scale: 'cadena' | 'pyme' | null
   tires: TireFilters
 }

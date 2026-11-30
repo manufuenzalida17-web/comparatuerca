@@ -28,6 +28,15 @@ export function OfferRow({ offer, productName, vehicle, side, condition, folio, 
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">{offer.store.name}</span>
+          {offer.store.scale === 'cadena' ? (
+            <span className="rounded border border-primary/50 bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+              Gran cadena
+            </span>
+          ) : (
+            <span className="rounded border border-info/50 bg-info/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-info">
+              Pyme / Local
+            </span>
+          )}
           {isBest && (
             <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
               Mejor precio

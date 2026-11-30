@@ -204,6 +204,7 @@ export function searchProducts(params: {
       .filter((o) => filters.types.length === 0 || filters.types.includes(o.type))
       .filter((o) => filters.availability.length === 0 || filters.availability.includes(o.availability))
       .filter((o) => !filters.onlyDeals || o.previousPrice !== null)
+      .filter((o) => !filters.scale || o.store.scale === filters.scale)
 
     if (offers.length === 0) continue
 
