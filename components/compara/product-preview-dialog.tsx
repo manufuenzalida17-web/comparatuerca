@@ -196,7 +196,7 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
               </ul>
               <p className="mt-4 rounded-lg border border-info/30 bg-info/10 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                 Cada consulta genera un folio único que se incluye automáticamente en el mensaje de WhatsApp a la tienda.
-                Compara Tuerca no procesa pagos: la compra se concretan directamente con la tienda aliada.
+                Compara Tuerca no procesa pagos: la compra se concreta directamente con la tienda aliada.
               </p>
             </div>
           </div>

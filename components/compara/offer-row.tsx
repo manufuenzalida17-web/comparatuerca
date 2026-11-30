@@ -1,6 +1,6 @@
 import { Hash, MapPin, MessageCircle, ShoppingCart, Star } from 'lucide-react'
 import { AvailabilityBadge, TypeBadge } from '@/components/compara/offer-badges'
-import { buildWhatsappLinkWithFolio, buildFolio, formatCLP, formatDistance, type EnrichedOffer } from '@/lib/search'
+import { buildWhatsappLinkWithFolio, formatCLP, formatDistance, type EnrichedOffer } from '@/lib/search'
 import type { Vehicle } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -95,7 +95,8 @@ export function OfferRow({ offer, productName, vehicle, side, condition, folio, 
           <span className="sr-only"> en {offer.store.name} (abre en una pestaña nueva)</span>
         </a>
         <a
-          href={buildWhatsappLinkWithFolio(offer, productName, vehicle, folio ?? null)}          target="_blank"
+          href={buildWhatsappLinkWithFolio(offer, productName, vehicle, folio ?? null)}
+          target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-success/50 bg-success/10 px-4 text-sm font-semibold text-success transition-colors hover:bg-success/20"
         >

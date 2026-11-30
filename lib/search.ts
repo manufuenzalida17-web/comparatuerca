@@ -1,7 +1,7 @@
 import { CATEGORY_NAMES, categoryGroup } from '@/lib/data/categories'
 import { OFFERS, PRODUCTS } from '@/lib/data/products'
 import { STORE_MAP } from '@/lib/data/stores'
-import type { CategoryId, Coordinates, Filters, GroupId, Offer, PartNumber, Product, Store, Vehicle } from '@/lib/types'
+import type { CategoryId, Coordinates, Filters, GroupId, Offer, PartNumber, Product, Store, TireFilters, Vehicle } from '@/lib/types'
 
 export interface EnrichedOffer extends Offer {
   store: Store
