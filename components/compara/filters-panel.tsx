@@ -6,11 +6,12 @@ import { FieldSelect } from '@/components/compara/field-select'
 import { GROUPS } from '@/lib/data/products'
 import { REGIONS } from '@/lib/data/locations'
 import { TIRE_FILTER_OPTIONS, TIRE_STANDARD_LABELS } from '@/lib/search'
-import type { Availability, Filters, GroupId, PartType, SortOption } from '@/lib/types'
+import type { Availability, CategoryId, Filters, GroupId, PartType, SortOption } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 interface FiltersPanelProps {
   filters: Filters
+  activeCategory: CategoryId | null
   onChange: (filters: Filters) => void
   onLocate: () => void
   locating: boolean
@@ -51,7 +52,7 @@ function Chip({ active, onClick, children, tone }: { active: boolean; onClick: (
   )
 }
 
-export function FiltersPanel({ filters, onChange, onLocate, locating, locationMessage }: FiltersPanelProps) {
+export function FiltersPanel({ filters, activeCategory, onChange, onLocate, locating, locationMessage }: FiltersPanelProps) {
   const comunas = REGIONS.find((r) => r.name === filters.region)?.comunas ?? []
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
   const setTires = (patch: Partial<Filters['tires']>) => onChange({ ...filters, tires: { ...filters.tires, ...patch } })
@@ -148,19 +149,20 @@ export function FiltersPanel({ filters, onChange, onLocate, locating, locationMe
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/40 p-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-lg font-bold uppercase tracking-wide">Neumáticos</h3>
-          {tireActive && (
-            <button
-              type="button"
-              onClick={() => setTires({ widths: [], profiles: [], rims: [], usages: [], standards: [] })}
-              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-            >
-              Limpiar
-            </button>
-          )}
-        </div>
+      {(filters.group === 'neumaticos' || activeCategory === 'neumaticos') && (
+        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background/40 p-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-display text-lg font-bold uppercase tracking-wide">Neumáticos</h3>
+            {tireActive && (
+              <button
+                type="button"
+                onClick={() => setTires({ widths: [], profiles: [], rims: [], usages: [], standards: [] })}
+                className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Limpiar
+              </button>
+            )}
+          </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Medida en formato ancho/perfil/aro. Se combina con la búsqueda y las categorías rápidas.
         </p>
@@ -239,7 +241,8 @@ export function FiltersPanel({ filters, onChange, onLocate, locating, locationMe
             ))}
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3">
         <h3 className="font-display text-lg font-bold uppercase tracking-wide">Disponibilidad</h3>

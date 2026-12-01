@@ -16,6 +16,8 @@
 - Home includes a categories grid; each card shows an icon + tone/color and a group label
 - Icons and colors are keyed per-category with a safe fallback for missing mappings
 - Catalog view supports search/filtering by category and group
+- Filter panel (sidebar) includes: tire specs (ancho, perfil, aro), norms (DOT/UTQG/IATF), usage type, and a "Disponibilidad" (availability) section
+- Tire-specific filter block is conditionally rendered — only visible when active category is Neumáticos (via category card tap or quick group filter)
 - Avoid keying UI maps by stale/old category ids — always align with real catalog data to prevent undefined lookups
 
 ## Decisions, constraints & rationale
@@ -24,9 +26,13 @@
 - Fixed TypeError: CATEGORY_META icon lookups were keyed by non-existent old ids (e.g. `repuestos`); remapped to all 19 real categories with fallback
 - Category cards no longer read a non-existent `description` field; now display group name instead
 - Search function parameter (`grupo`) defaulted to neutral value so Home can call it without passing group
+- Tire filter block hidden for non-Neumáticos categories to reduce screen clutter and unnecessary scroll
+- Active category passed from main catalog view into filter panel as prop; panel uses it to gate the tire block
+- When switching away from Neumáticos, previously selected tire filters stop applying until user returns to Neumáticos
 - Both type check and full production build pass clean
 
 ## Open questions & assumptions
 
 - Assumption: group classification (mecánica/carrocería/neumáticos/accesorios y audio) is the canonical grouping scheme
 - Unclear whether category list is static or fetched dynamically; current fix hardcodes the 19 known categories
+- Assumption: tire filters silently ignored (not cleared) when category switches away from Neumáticos — may need explicit reset behavior

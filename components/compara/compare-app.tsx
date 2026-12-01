@@ -134,6 +134,7 @@ export function CompareApp() {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
               <FiltersPanel
                 filters={filters}
+                activeCategory={category}
                 onChange={(f) => {
                   if (f.comuna !== filters.comuna || f.region !== filters.region) setGeo(null)
                   setFilters(f)
