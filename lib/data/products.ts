@@ -55,7 +55,7 @@ const BODY_STORES = ['boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue'
 const TIRE_STORES = ['chileneumaticos-stgo', 'chileneumaticos-valpo', 'zs-motor-stgo', 'zs-motor-vina', 'boston-stgo', 'rahn-stgo', 'boston-vina', 'boston-quilpue', 'pyme-vulca-quilpue', 'pyme-neu-vina', 'pyme-vulca-stgo', 'pyme-neu-serena']
 const AUDIO_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'acce-conce', 'acce-antof', 'boston-stgo', 'pyme-audio-valpo', 'pyme-led-villalemana', 'pyme-audio-pmontt']
 const LIGHT_STORES = ['acce-stgo', 'acce-vina', 'acce-quilpue', 'acce-valpo', 'acce-pmontt', 'boston-stgo', 'boston-vina', 'pyme-led-villalemana', 'pyme-audio-valpo']
-const DETAIL_STORES = ['acce-stgo', 'acce-vina', 'acce-valpo', 'acce-conce', 'acce-temuco', 'acce-talca', 'pyme-audio-valpo', 'pyme-led-villalemana']
+const DETAIL_STORES = ['acce-stgo', 'acce-vina', 'acce-valpo', 'acce-conce', 'acce-temuco', 'acce-talca', 'pyme-audio-valpo', 'pyme-led-villalemana', 'detail-pro-nunoa', 'detail-lavpremium-vina', 'detail-interior-valpo', 'detail-ceramico-quilpue', 'detail-studio-conce', 'detail-serena-premium']
 
 const SEEDS: ProductSeed[] = [
   // ───────── Mecánica · Frenos

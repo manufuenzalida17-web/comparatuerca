@@ -1,4 +1,4 @@
-import { Hash, MapPin, MessageCircle, ShoppingCart, Star } from 'lucide-react'
+import { Hash, MapPin, MessageCircle, Navigation, ShoppingCart, Star } from 'lucide-react'
 import { AvailabilityBadge, TypeBadge } from '@/components/compara/offer-badges'
 import { buildWhatsappLinkWithFolio, formatCLP, formatDistance, type EnrichedOffer } from '@/lib/search'
 import type { Vehicle } from '@/lib/types'
@@ -92,7 +92,7 @@ export function OfferRow({ offer, productName, vehicle, side, condition, folio, 
         <AvailabilityBadge availability={offer.availability} stockQty={offer.stockQty} deliveryDays={offer.deliveryDays} />
       </div>
 
-      <div className="flex gap-2 md:flex-col lg:flex-row">
+      <div className="flex gap-2 md:flex-col lg:flex-row lg:flex-wrap">
         <a
           href={offer.store.website}
           target="_blank"
@@ -113,6 +113,28 @@ export function OfferRow({ offer, productName, vehicle, side, condition, folio, 
           WhatsApp
           <span className="sr-only"> a {offer.store.name}</span>
         </a>
+        <div className="flex gap-2">
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${offer.store.lat},${offer.store.lng}&destination_place_id=${encodeURIComponent(offer.store.name + ' ' + offer.store.address + ', ' + offer.store.comuna + ', Chile')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-info/50 bg-info/10 px-4 text-sm font-semibold text-info transition-colors hover:bg-info/20"
+          >
+            <Navigation className="size-4" aria-hidden="true" />
+            Google Maps
+            <span className="sr-only"> cómo llegar a {offer.store.name} (abre en una pestaña nueva)</span>
+          </a>
+          <a
+            href={`https://waze.com/ul?ll=${offer.store.lat},${offer.store.lng}&navigate=yes`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-info/50 bg-info/10 px-4 text-sm font-semibold text-info transition-colors hover:bg-info/20"
+          >
+            <Navigation className="size-4" aria-hidden="true" />
+            Waze
+            <span className="sr-only"> cómo llegar a {offer.store.name} (abre en una pestaña nueva)</span>
+          </a>
+        </div>
       </div>
     </li>
   )
