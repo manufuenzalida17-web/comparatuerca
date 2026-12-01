@@ -7,6 +7,7 @@ import { OfferRow } from '@/components/compara/offer-row'
 import { CATEGORY_NAMES, OFFERS, PRODUCT_MAP } from '@/lib/data/products'
 import { buildFolio, enrichOffer, formatCLP, isCompatible, sortOffers } from '@/lib/search'
 import { useEffect, useState } from 'react'
+import { cn } from '@/lib/utils'
 import type { Coordinates, Vehicle } from '@/lib/types'
 
 interface ProductPreviewDialogProps {
@@ -129,6 +130,26 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
                     </dd>
                   </div>
                 </dl>
+
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Números de parte {vehicle ? `para tu ${vehicle.make} ${vehicle.model} ${vehicle.year}` : 'disponibles'}
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {product.partNumbers.map((pn) => (
+                      <span
+                        key={`${pn.type}-${pn.code}`}
+                        className={cn(
+                          'flex flex-col rounded-md border px-2 py-1 font-mono text-xs',
+                          pn.type === 'original' ? 'border-primary/40 bg-primary/10 text-primary' : 'border-info/40 bg-info/10 text-info',
+                        )}
+                      >
+                        <span className="font-bold">{pn.code}</span>
+                        <span className="text-[10px] opacity-80">{pn.brand} · {pn.type === 'original' ? 'OEM' : 'Alternativo'}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
