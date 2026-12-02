@@ -1,4 +1,4 @@
-export type GroupId = 'mecanica' | 'carroceria' | 'neumaticos' | 'accesorios'
+export type GroupId = 'mecanica' | 'carroceria' | 'neumaticos' | 'accesorios' | 'luces' | 'detailing'
 
 export type CategoryId =
   | 'frenos'

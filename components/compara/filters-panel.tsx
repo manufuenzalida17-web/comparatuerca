@@ -30,6 +30,8 @@ const GROUP_TONES: Record<GroupId, string> = {
   carroceria: 'border-info bg-info/15 text-info',
   neumaticos: 'border-success bg-success/15 text-success',
   accesorios: 'border-deal bg-deal/15 text-deal',
+  luces: 'border-info bg-info/15 text-info',
+  detailing: 'border-success bg-success/15 text-success',
 }
 
 function toggle<T>(list: T[], value: T) {

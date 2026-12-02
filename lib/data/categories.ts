@@ -11,7 +11,9 @@ export const GROUPS: GroupDef[] = [
   { id: 'mecanica', name: 'Repuestos mecánicos', shortName: 'Mecánica', description: 'Frenos, suspensión, motor, refrigeración, filtros y encendido' },
   { id: 'carroceria', name: 'Carrocería e iluminación', shortName: 'Carrocería', description: 'Parachoques, focos, espejos, capó, guardafangos, rejillas y manillas' },
   { id: 'neumaticos', name: 'Neumáticos', shortName: 'Neumáticos', description: 'Ciudad, SUV y todo terreno' },
-  { id: 'accesorios', name: 'Accesorios y audio', shortName: 'Accesorios y Audio', description: 'Radios, parlantes, audio, luces LED y detailing' },
+  { id: 'accesorios', name: 'Accesorios y audio', shortName: 'Accesorios y Audio', description: 'Radios, parlantes, amplificadores y cables' },
+  { id: 'luces', name: 'Luces LED y neón', shortName: 'Luces LED', description: 'Ampolletas LED, cintas, barras de trabajo y neón underglow' },
+  { id: 'detailing', name: 'Detailing', shortName: 'Detailing', description: 'Cerámicos, pulido, lavado premium y limpieza interior' },
 ]
 
 export const GROUP_MAP = new Map(GROUPS.map((g) => [g.id, g]))
@@ -292,7 +294,7 @@ export const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'luces',
-    group: 'accesorios',
+    group: 'luces',
     name: 'Luces LED y neón',
     choose: [
       'Socket exacto (H4, H7, H11, 9005…) y si tu auto requiere Canbus.',
@@ -313,7 +315,7 @@ export const CATEGORIES: CategoryDef[] = [
   },
   {
     id: 'detailing',
-    group: 'accesorios',
+    group: 'detailing',
     name: 'Detailing',
     choose: [
       'Tipo de protección: cera, sellador o cerámico según duración buscada.',

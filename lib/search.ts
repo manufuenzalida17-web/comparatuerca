@@ -169,7 +169,7 @@ function matchesTireFilters(product: Product, tire: TireFilters): boolean {
 }
 
 export function countByGroup(results: ProductResult[]) {
-  const counts: Record<GroupId, number> = { mecanica: 0, carroceria: 0, neumaticos: 0, accesorios: 0 }
+  const counts: Record<GroupId, number> = { mecanica: 0, carroceria: 0, neumaticos: 0, accesorios: 0, luces: 0, detailing: 0 }
   for (const r of results) counts[categoryGroup(r.product.category)]++
   return counts
 }
