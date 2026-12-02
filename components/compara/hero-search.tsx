@@ -5,18 +5,29 @@ import Image from 'next/image'
 import { Car, CheckCircle2, Hash, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { FieldSelect } from '@/components/compara/field-select'
-import { POPULAR_SEARCHES } from '@/lib/data/products'
+import { POPULAR_SEARCHES, GROUPS } from '@/lib/data/products'
 import { EXAMPLE_PLATES, MAKES, VEHICLE_CATALOG, YEARS, lookupVehicle } from '@/lib/data/vehicles'
-import type { Vehicle } from '@/lib/types'
+import type { GroupId, Vehicle } from '@/lib/types'
 import { cn } from '@/lib/utils'
+
+const GROUP_TONES: Record<GroupId, string> = {
+  mecanica: 'border-primary bg-primary/15 text-primary',
+  carroceria: 'border-info bg-info/15 text-info',
+  neumaticos: 'border-success bg-success/15 text-success',
+  accesorios: 'border-deal bg-deal/15 text-deal',
+  luces: 'border-info bg-info/15 text-info',
+  detailing: 'border-success bg-success/15 text-success',
+}
 
 interface HeroSearchProps {
   vehicle: Vehicle | null
   onVehicleChange: (vehicle: Vehicle | null) => void
   onSearch: (query: string) => void
+  group: GroupId | null
+  onGroupChange: (group: GroupId | null) => void
 }
 
-export function HeroSearch({ vehicle, onVehicleChange, onSearch }: HeroSearchProps) {
+export function HeroSearch({ vehicle, onVehicleChange, onSearch, group, onGroupChange }: HeroSearchProps) {
   const [mode, setMode] = useState<'vehiculo' | 'patente'>('vehiculo')
   const [make, setMake] = useState(vehicle?.make ?? '')
   const [model, setModel] = useState(vehicle?.model ?? '')
@@ -264,6 +275,36 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch }: HeroSearchPro
             </div>
           </form>
         </div>
+
+        <nav aria-label="Categorías rápidas" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
+          <button
+            type="button"
+            aria-pressed={group === null}
+            onClick={() => onGroupChange(null)}
+            className={cn(
+              'shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+              group === null
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-border bg-card/80 text-muted-foreground hover:text-foreground',
+            )}
+          >
+            Todas
+          </button>
+          {GROUPS.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              aria-pressed={group === g.id}
+              onClick={() => onGroupChange(group === g.id ? null : g.id)}
+              className={cn(
+                'shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                group === g.id ? GROUP_TONES[g.id] : 'border-border bg-card/80 text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {g.shortName}
+            </button>
+          ))}
+        </nav>
       </div>
     </section>
   )

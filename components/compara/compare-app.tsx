@@ -39,7 +39,7 @@ export function CompareApp() {
   const resultsRef = useRef<HTMLElement>(null)
 
   const origin = geo ?? getComunaCoords(filters.comuna)
-  const showResults = query.trim().length > 0 || category !== null || vehicle !== null
+  const showResults = query.trim().length > 0 || category !== null || vehicle !== null || filters.group !== null
 
   const results = useMemo(
     () => searchCatalog({ query, category, group: filters.group, vehicle, filters, origin }),
@@ -95,7 +95,16 @@ export function CompareApp() {
     <>
       <SiteHeader locationLabel={locationLabel} />
       <main>
-        <HeroSearch vehicle={vehicle} onVehicleChange={setVehicle} onSearch={handleSearch} />
+        <HeroSearch
+          vehicle={vehicle}
+          onVehicleChange={setVehicle}
+          onSearch={handleSearch}
+          group={filters.group}
+          onGroupChange={(g) => {
+            setFilters((f) => ({ ...f, group: g }))
+            if (g) scrollToResults()
+          }}
+        />
         <CategoryGrid active={category} onSelect={handleCategory} />
 
         {showResults && (
