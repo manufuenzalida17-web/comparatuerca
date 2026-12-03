@@ -36,6 +36,11 @@ export interface PartNumber {
   code: string
   brand: string
   type: PartType
+  description?: string
+  price?: number
+  storeId?: string
+  specs?: { label: string; value: string }[]
+  certifications?: Certification[]
 }
 
 export interface Certification {

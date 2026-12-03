@@ -1,5 +1,5 @@
 import { CATEGORY_MAP } from '@/lib/data/categories'
-import type { Fitment, Offer, PartNumber, Product, ProductInsights, Side } from '@/lib/types'
+import type { Fitment, Offer, PartNumber, PartType, Product, ProductInsights, Side } from '@/lib/types'
 
 export { CATEGORIES, CATEGORY_NAMES, GROUPS, GROUP_MAP, categoryGroup } from '@/lib/data/categories'
 
@@ -103,7 +103,7 @@ const SEEDS: ProductSeed[] = [
     id: 'discos-freno',
     name: 'Par de discos de freno ventilados',
     category: 'frenos',
-    image: '/images/pastillas-freno.png',
+    image: '/images/discos-freno.png',
     description: 'Par de discos delanteros ventilados con tratamiento anticorrosión. Recomendado cambiar junto a las pastillas.',
     keywords: ['disco', 'discos', 'freno', 'frenos', 'rotor'],
     specs: [
@@ -118,6 +118,217 @@ const SEEDS: ProductSeed[] = [
     originalBrand: 'Toyota Genuine Parts',
     codes: { oem: '43512-0D130', alts: [['Brembo', '09.B355.11'], ['Fremax', 'BD-5612'], ['Bosch', '0 986 479 R25']] },
     storeIds: PARTS_STORES.slice(0, 7),
+  },
+  {
+    id: 'caliper-delantero',
+    name: 'Caliper de freno delantero',
+    category: 'frenos',
+    image: '/images/caliper.png',
+    description: 'Pinza de freno delantera remanufacturada de fábrica, con pistón sellado y probada en presión. Se acepta devolución de la pieza usada.',
+    keywords: ['caliper', 'caliper freno', 'pinza', 'pinza freno', 'frenos', 'morning', 'rio'],
+    specs: [
+      { label: 'Tipo', value: 'Flotante 1 pistón' },
+      { label: 'Estado', value: 'Remanufacturado' },
+      { label: 'Incluye', value: 'Pistón y sellos nuevos' },
+    ],
+    universal: false,
+    fitments: [f('Kia', 'Morning', 2012, 2024), f('Kia', 'Rio', 2012, 2026), f('Hyundai', 'Accent', 2011, 2024)],
+    solves: 'Soluciona el caliper mordido o con pistón trabado que recalienta la rueda, gasta pastillas y desalinea el auto.',
+    basePrice: 64990,
+    originalBrand: 'Kia Genuine Parts',
+    codes: {
+      oem: '58130-1W000',
+      alts: [
+        ['Cardone', '19-B3304'],
+        ['TRW', 'BHS-912'],
+        ['Fte', 'KN210312'],
+      ],
+    },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'kit-embrague',
+    name: 'Kit de embrague completo 3 piezas',
+    category: 'motor',
+    image: '/images/kit-embrague.png',
+    description: 'Kit con disco de embrague, prensa (plate) y collarín con rodamiento guiado. Para motor 1.4 / 1.6 manual.',
+    keywords: ['embrague', 'clutch', 'prensa', 'plate', 'collarin', 'collarín', 'kit embrague', 'transmision'],
+    specs: [
+      { label: 'Piezas', value: 'Disco, prensa y collarín' },
+      { label: 'Diámetro disco', value: '215 mm' },
+      { label: 'Transmisión', value: 'Manual' },
+    ],
+    universal: false,
+    fitments: [f('Kia', 'Morning', 2012, 2024), f('Hyundai', 'Accent', 2011, 2024), f('Suzuki', 'Swift', 2017, 2026)],
+    solves: 'Termina con el patinado del embrague, el olor a quemado en subidas y la caja que “entra dura” al poner cambios.',
+    basePrice: 159990,
+    originalBrand: 'Valeo',
+    codes: {
+      oem: '826501',
+      alts: [
+        ['Sachs', 'K70132-01'],
+        ['Luk', '620 3168 00'],
+        ['Exedy', 'TYK2003'],
+      ],
+    },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'radiador-hilux',
+    name: 'Radiador de agua Toyota Hilux diesel',
+    category: 'refrigeracion',
+    image: '/images/radiador.png',
+    description: 'Radiador de alta capacidad para motor diésel 2.4 / 2.8, núcleo de aluminio y estanques reforzados.',
+    keywords: ['radiador', 'hilux', 'refrigeracion', 'refrigeración', 'diesel', 'temperatura'],
+    specs: [
+      { label: 'Núcleo', value: 'Aluminio 26 mm' },
+      { label: 'Motor', value: 'Diésel 2.4 / 2.8' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Hilux', 2016, 2026)],
+    solves: 'Mantiene la temperatura del diésel a raya al remolcar o subir cuestas con carga, evitando el daño de culata.',
+    basePrice: 219990,
+    originalBrand: 'Denso (equipo original Toyota)',
+    codes: {
+      oem: '16400-0L160',
+      alts: [
+        ['Koyorad', 'PL018790'],
+        ['Nissens', '65700'],
+        ['Valeo', '735821'],
+      ],
+    },
+    storeIds: PARTS_STORES.slice(0, 8),
+  },
+  {
+    id: 'bomba-agua-accent',
+    name: 'Bomba de agua Hyundai Accent / Kia Rio',
+    category: 'refrigeracion',
+    image: '/images/bomba-agua.png',
+    description: 'Bomba de agua con cuerpo de aluminio y junta incluida para motores Gamma 1.6.',
+    keywords: ['bomba de agua', 'bomba', 'accent', 'rio', 'refrigeracion', 'fuga'],
+    specs: [
+      { label: 'Impulsor', value: 'Metálico' },
+      { label: 'Incluye', value: 'Junta' },
+    ],
+    universal: false,
+    fitments: [f('Hyundai', 'Accent', 2011, 2024), f('Kia', 'Rio', 2012, 2026)],
+    solves: 'Detiene la fuga de refrigerante por sello gastado y el ruido de rodamiento seco en el frente del motor.',
+    basePrice: 46990,
+    originalBrand: 'Hyundai Mobis',
+    codes: {
+      oem: '25100-2B000',
+      alts: [
+        ['Aisin', 'WPT-101'],
+        ['GMB', 'GWH-55'],
+        ['SKF', 'VKPC 81220'],
+      ],
+    },
+    storeIds: PARTS_STORES.slice(0, 7),
+  },
+  {
+    id: 'kit-distribucion-morning',
+    name: 'Kit de distribución Kia Morning 1.0 / 1.1',
+    category: 'motor',
+    image: '/images/correa.png',
+    description: 'Kit de correa dentada, tensor y polea para motores 1.0 / 1.1 de Kia Morning y Picanto.',
+    keywords: ['distribucion', 'distribución', 'correa', 'kit', 'tensor', 'morning', 'picanto'],
+    specs: [
+      { label: 'Incluye', value: 'Correa y tensor' },
+      { label: 'Intervalo', value: '90.000 km / 5 años' },
+    ],
+    universal: false,
+    fitments: [f('Kia', 'Morning', 2012, 2024), f('Kia', 'Picanto', 2012, 2024)],
+    solves: 'Previene el corte de correa en el motor 1.0/1.1, que deja el auto detenido y puede doblar válvulas.',
+    basePrice: 79990,
+    originalBrand: 'Hyundai Mobis',
+    codes: {
+      oem: '24312-02511',
+      alts: [
+        ['Gates', 'K015PK975'],
+        ['Dayco', 'KTB975'],
+        ['Contitech', 'CT 975 K2'],
+      ],
+    },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'amortiguador-trasero-hilux',
+    name: 'Amortiguador trasero reforzado Hilux / Navara',
+    category: 'suspension',
+    image: '/images/amortiguador.png',
+    description: 'Amortiguador trasero monotubo a gas de carrera larga para camionetas con carga o alza.',
+    keywords: ['amortiguador', 'amortiguadores', 'trasero', 'hilux', 'navara', 'suspension'],
+    specs: [
+      { label: 'Tecnología', value: 'Monotubo a gas' },
+      { label: 'Posición', value: 'Trasero' },
+    ],
+    universal: false,
+    fitments: [f('Toyota', 'Hilux', 2016, 2026), f('Nissan', 'Navara', 2015, 2026)],
+    solves: 'Controla el rebote extra de la camioneta cargada o con alza, manteniendo el neumático pegado al suelo.',
+    basePrice: 79990,
+    originalBrand: 'Toyota Genuine Parts',
+    codes: {
+      oem: '48531-0K470',
+      alts: [
+        ['Monroe', '911541'],
+        ['KYB', '349180'],
+        ['Sachs', '316 966'],
+      ],
+    },
+    storeIds: PARTS_STORES.slice(0, 8),
+  },
+  {
+    id: 'kit-embrague-l200',
+    name: 'Kit de embrague Mitsubishi L200 2.5 diésel',
+    category: 'motor',
+    image: '/images/kit-embrague.png',
+    description: 'Kit de embrague reforzado para motor diésel 2.5 de L200 y Triton, con disco de hacecillo orgánico.',
+    keywords: ['embrague', 'clutch', 'l200', 'triton', 'diesel', 'kit'],
+    specs: [
+      { label: 'Piezas', value: 'Disco, prensa y collarín' },
+      { label: 'Diámetro disco', value: '250 mm' },
+      { label: 'Motor', value: 'Diésel 2.5' },
+    ],
+    universal: false,
+    fitments: [f('Mitsubishi', 'L200', 2009, 2020), f('Mitsubishi', 'Triton', 2009, 2020)],
+    solves: 'Recupera la tracción real en un 4x4 que patina embrague en subidas con carga o al remolcar.',
+    basePrice: 229990,
+    originalBrand: 'Exedy (equipo original Mitsubishi)',
+    codes: {
+      oem: 'MB617014',
+      alts: [
+        ['Sachs', 'K70428-01'],
+        ['LuK', '624 3428 33'],
+        ['Valeo', '826905'],
+      ],
+    },
+    storeIds: PARTS_STORES,
+  },
+  {
+    id: 'radiador-accent',
+    name: 'Radiador de agua Hyundai Accent / Kia Rio',
+    category: 'refrigeracion',
+    image: '/images/radiador.png',
+    description: 'Radiador de núcleo plástico-aluminio para Accent, Rio y Cerato con motor 1.4 / 1.6 bencinero.',
+    keywords: ['radiador', 'accent', 'rio', 'refrigeracion', 'temperatura'],
+    specs: [
+      { label: 'Núcleo', value: 'Aluminio 16 mm' },
+      { label: 'Motor', value: '1.4 / 1.6' },
+    ],
+    universal: false,
+    fitments: [f('Hyundai', 'Accent', 2011, 2024), f('Kia', 'Rio', 2012, 2026), f('Kia', 'Cerato', 2014, 2021)],
+    solves: 'Soluciona recalentamiento, pérdida de refrigerante y aguja alta en tacos por radiador tapado o con fisura.',
+    basePrice: 94990,
+    originalBrand: 'Hyundai Mobis',
+    codes: {
+      oem: '25310-1R000',
+      alts: [
+        ['Koyorad', 'PL014405'],
+        ['Nissens', '60908'],
+        ['Valeo', '734582'],
+      ],
+    },
+    storeIds: PARTS_STORES.slice(0, 8),
   },
   // ───────── Mecánica · Suspensión
   {
@@ -147,7 +358,7 @@ const SEEDS: ProductSeed[] = [
     id: 'bandeja-inferior',
     name: 'Bandeja de suspensión inferior con rótula',
     category: 'suspension',
-    image: '/images/amortiguador.png',
+    image: '/images/bandeja.png',
     description: 'Brazo de control inferior delantero con rótula y bujes instalados. Listo para montar.',
     keywords: ['bandeja', 'brazo', 'rotula', 'rótula', 'suspension', 'parrilla suspension', 'bujes'],
     specs: [
@@ -171,7 +382,7 @@ const SEEDS: ProductSeed[] = [
     id: 'kit-distribucion',
     name: 'Kit de distribución con bomba de agua',
     category: 'motor',
-    image: '/images/motor.png',
+    image: '/images/correa.png',
     description: 'Kit completo: correa dentada, tensor, polea loca y bomba de agua. Para motores 1.4 / 1.5 SOHC.',
     keywords: ['distribucion', 'distribución', 'correa', 'kit', 'tensor', 'bomba de agua', 'motor'],
     specs: [
@@ -191,7 +402,7 @@ const SEEDS: ProductSeed[] = [
     id: 'aceite-5w30',
     name: 'Aceite sintético 5W-30 · 4 litros',
     category: 'motor',
-    image: '/images/motor.png',
+    image: '/images/aceite.png',
     description: 'Lubricante 100% sintético de baja viscosidad para motores bencineros modernos, incluidos turbo de inyección directa.',
     keywords: ['aceite', 'lubricante', '5w30', '5w-30', 'sintetico', 'sintético', 'motor', 'cambio de aceite'],
     specs: [
@@ -238,7 +449,7 @@ const SEEDS: ProductSeed[] = [
     id: 'bomba-agua',
     name: 'Bomba de agua con empaquetadura',
     category: 'refrigeracion',
-    image: '/images/radiador.png',
+    image: '/images/bomba-agua.png',
     description: 'Bomba de agua mecánica con rodamiento sellado y empaquetadura incluida.',
     keywords: ['bomba de agua', 'bomba', 'refrigeracion', 'fuga', 'agua'],
     specs: [
@@ -257,7 +468,7 @@ const SEEDS: ProductSeed[] = [
     id: 'refrigerante-oat',
     name: 'Refrigerante orgánico OAT 50/50 · 4 litros',
     category: 'refrigeracion',
-    image: '/images/radiador.png',
+    image: '/images/refrigerante.png',
     description: 'Refrigerante listo para usar, de larga duración, con protección anticorrosión hasta -37 °C.',
     keywords: ['refrigerante', 'anticongelante', 'coolant', 'agua radiador', 'refrigeracion'],
     specs: [
@@ -323,7 +534,7 @@ const SEEDS: ProductSeed[] = [
     id: 'filtro-aire',
     name: 'Filtro de aire de motor',
     category: 'filtros',
-    image: '/images/filtro-aceite.png',
+    image: '/images/filtro-aire.png',
     description: 'Filtro de aire panel de alta capacidad de retención de polvo, ideal para caminos de tierra.',
     keywords: ['filtro', 'filtro de aire', 'aire', 'motor', 'mantencion'],
     specs: [
@@ -363,7 +574,7 @@ const SEEDS: ProductSeed[] = [
     id: 'bobina-encendido',
     name: 'Bobina de encendido tipo lápiz',
     category: 'encendido',
-    image: '/images/bujias.png',
+    image: '/images/bobina.png',
     description: 'Bobina individual tipo lápiz con conector original. Precio por unidad.',
     keywords: ['bobina', 'bobinas', 'encendido', 'chispa', 'falla cilindro'],
     specs: [
@@ -590,7 +801,7 @@ const SEEDS: ProductSeed[] = [
     id: 'manilla-yaris',
     name: 'Manilla exterior puerta delantera Toyota Yaris',
     category: 'manillas',
-    image: '/images/rejilla.png',
+    image: '/images/manilla.png',
     description: 'Manilla exterior de puerta delantera con orificio para cilindro de llave.',
     keywords: ['manilla', 'manillas', 'tirador', 'puerta', 'yaris', 'carroceria'],
     specs: [
@@ -1250,13 +1461,58 @@ function buildOffers(seed: ProductSeed): Offer[] {
   })
 }
 
+interface VariantOffer {
+  storeId: string
+  price: number
+  inStock: boolean
+  warrantyMonths: number
+}
+
+function buildVariantOffers(seed: ProductSeed, brand: string, type: PartType, storeIds: string[]): VariantOffer[] {
+  const usable = storeIds
+    .map((storeId, index) => {
+      const r1 = seeded(`${seed.id}-${storeId}-price`)
+      const isOriginal = index % 3 === 0
+      const matchesVariant = type === 'original' ? isOriginal : !isOriginal && seed.codes.alts[index % seed.codes.alts.length]?.[0] === brand
+      if (!matchesVariant) return null
+      const factor = isOriginal ? 1.25 + r1 * 0.25 : 0.78 + r1 * 0.32
+      return { storeId, price: roundCLP(seed.basePrice * factor), inStock: seeded(`${seed.id}-${storeId}-stock`) > 0.3, warrantyMonths: isOriginal ? 12 : r1 > 0.5 ? 6 : 3 }
+    })
+    .filter(Boolean) as VariantOffer[]
+  if (usable.length > 0) return usable
+  const r1 = seeded(`${seed.id}-${brand}-price`)
+  const factor = type === 'original' ? 1.25 + r1 * 0.25 : 0.78 + r1 * 0.32
+  return [{ storeId: storeIds[0], price: roundCLP(seed.basePrice * factor), inStock: true, warrantyMonths: type === 'original' ? 12 : 6 }]
+}
+
+function describeVariant(brand: string, type: PartType, productName: string, solves: string): string {
+  if (type === 'original') {
+    return `${productName} en versión de equipo original fabricada por ${brand}. Misma referencia, materiales y tolerancias que instala la planta: calce garantizado y máxima trazabilidad de la pieza.`
+  }
+  return `${productName} alternativa de ${brand}. Opción de reposición certificada que iguala la función del original a menor precio, ideal cuando la prioridad es relación precio-desempeño.`
+}
+
 function toProduct(seed: ProductSeed & { side?: Side }): Product {
-  const { basePrice: _b, originalBrand, codes, storeIds: _s, sides: _sd, solves, insights, ...rest } = seed
+  const { basePrice, originalBrand, codes, storeIds, sides: _sd, solves, insights, ...rest } = seed
   const defaults = CATEGORY_MAP.get(seed.category)!
-  const partNumbers: PartNumber[] = [
-    { code: codes.oem, brand: originalBrand, type: 'original' },
-    ...codes.alts.map(([brand, code]) => ({ code, brand, type: 'alternativo' as const })),
+  const allCodes: [string, string, PartType][] = [
+    [codes.oem, originalBrand, 'original'],
+    ...codes.alts.map(([brand, code]) => [code, brand, 'alternativo' as const] as [string, string, PartType]),
   ]
+  const partNumbers: PartNumber[] = allCodes.map(([code, brand, type]) => {
+    const usable = buildVariantOffers(seed, brand, type, storeIds)
+    const best = usable.reduce((a, b) => (a.price <= b.price ? a : b))
+    return {
+      code,
+      brand,
+      type,
+      price: best.price,
+      storeId: best.storeId,
+      description: describeVariant(brand, type, rest.name, solves),
+      specs: rest.specs,
+      certifications: insights?.certifications ?? defaults.certifications,
+    }
+  })
   return {
     ...rest,
     partNumbers,
