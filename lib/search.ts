@@ -64,7 +64,14 @@ function matchesText(product: Product, query: string) {
   const tokens = normalize(query).split(/\s+/).filter((t) => t.length > 1)
   if (tokens.length === 0) return true
   const haystack = normalize(
-    [product.name, CATEGORY_NAMES[product.category], ...product.keywords, ...product.partNumbers.map((p) => p.brand), ...product.partNumbers.map((p) => p.code)].join(' '),
+    [
+      product.name,
+      CATEGORY_NAMES[product.category],
+      ...product.keywords,
+      ...product.partNumbers.map((p) => p.brand),
+      ...product.partNumbers.map((p) => p.code),
+      ...product.fitments.map((ft) => `${ft.make} ${ft.model}`),
+    ].join(' '),
   )
   return tokens.every((t) => haystack.includes(t) || haystack.includes(t.replace(/s$/, '')))
 }
@@ -190,12 +197,13 @@ export function searchProducts(params: {
     filters.tires.standards.length > 0
 
   const results: ProductResult[] = []
-  for (const product of PRODUCTS) {
-    if (category && product.category !== category) continue
-    if (tireActive && product.category === 'neumaticos' && !matchesTireFilters(product, filters.tires)) continue
-    const codeMatch = findCodeMatch(product, query)
-    if (!codeMatch && !matchesText(product, query)) continue
-    if (!isCompatible(product, vehicle)) continue
+  const collect = (requireCompatibility: boolean) => {
+    for (const product of PRODUCTS) {
+      if (category && product.category !== category) continue
+      if (tireActive && product.category === 'neumaticos' && !matchesTireFilters(product, filters.tires)) continue
+      const codeMatch = findCodeMatch(product, query)
+      if (!codeMatch && !matchesText(product, query)) continue
+      if (requireCompatibility && !isCompatible(product, vehicle)) continue
 
     const offers = OFFERS.filter((o) => o.productId === product.id)
       .map((o) => enrichOffer(o, origin, codeMatch?.code))
@@ -208,17 +216,21 @@ export function searchProducts(params: {
 
     if (offers.length === 0) continue
 
-    const sortedOffers = sortOffers(offers, filters.sort).sort((a, b) => Number(b.codeMatched) - Number(a.codeMatched))
-    const distances = offers.map((o) => o.distanceKm).filter((d): d is number => d !== null)
-    results.push({
-      product,
-      codeMatch,
-      offers: sortedOffers,
-      minPrice: Math.min(...offers.map((o) => o.price)),
-      bestDiscount: Math.max(...offers.map((o) => o.discountPct)),
-      nearestKm: distances.length ? Math.min(...distances) : null,
-    })
+      const sortedOffers = sortOffers(offers, filters.sort).sort((a, b) => Number(b.codeMatched) - Number(a.codeMatched))
+      const distances = offers.map((o) => o.distanceKm).filter((d): d is number => d !== null)
+      results.push({
+        product,
+        codeMatch,
+        offers: sortedOffers,
+        minPrice: Math.min(...offers.map((o) => o.price)),
+        bestDiscount: Math.max(...offers.map((o) => o.discountPct)),
+        nearestKm: distances.length ? Math.min(...distances) : null,
+      })
+    }
   }
+
+  collect(true)
+  if (vehicle && results.length === 0) collect(false)
 
   switch (filters.sort) {
     case 'precio-desc':

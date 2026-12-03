@@ -14,6 +14,11 @@ const COMPACT_CARS: Fitment[] = [
   f('Nissan', 'Versa', 2012, 2026),
   f('Suzuki', 'Baleno', 2016, 2026),
   f('Peugeot', '208', 2013, 2026),
+  f('Kia', 'Morning', 2012, 2024),
+  f('Chevrolet', 'Spark GT', 2013, 2024),
+  f('Chevrolet', 'Spark', 2013, 2022),
+  f('Peugeot', '301', 2013, 2026),
+  f('Mazda', 'Mazda 2', 2015, 2026),
 ]
 
 const SEDANS: Fitment[] = [
@@ -33,6 +38,7 @@ const SUV_PICKUP: Fitment[] = [
   f('Mazda', 'CX-5', 2013, 2026),
   f('Nissan', 'Kicks', 2017, 2026),
   f('MG', 'MG ZS', 2018, 2026),
+  f('Mitsubishi', 'L200', 2016, 2026),
 ]
 
 interface Codes {
