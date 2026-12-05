@@ -1,45 +1,58 @@
 import { CATEGORY_MAP } from '@/lib/data/categories'
+import { VEHICLE_CATALOG } from '@/lib/data/vehicles'
 import type { Fitment, Offer, PartNumber, PartType, Product, ProductInsights, Side } from '@/lib/types'
 
 export { CATEGORIES, CATEGORY_NAMES, GROUPS, GROUP_MAP, categoryGroup } from '@/lib/data/categories'
 
 const f = (make: string, model: string, from: number, to: number): Fitment => ({ make, model, from, to })
 
-const COMPACT_CARS: Fitment[] = [
-  f('Toyota', 'Yaris', 2014, 2026),
-  f('Hyundai', 'Accent', 2011, 2024),
-  f('Kia', 'Rio', 2012, 2026),
-  f('Chevrolet', 'Sail', 2011, 2023),
-  f('Suzuki', 'Swift', 2017, 2026),
-  f('Nissan', 'Versa', 2012, 2026),
-  f('Suzuki', 'Baleno', 2016, 2026),
-  f('Peugeot', '208', 2013, 2026),
-  f('Kia', 'Morning', 2012, 2024),
-  f('Chevrolet', 'Spark GT', 2013, 2024),
-  f('Chevrolet', 'Spark', 2013, 2022),
-  f('Peugeot', '301', 2013, 2026),
-  f('Mazda', 'Mazda 2', 2015, 2026),
-]
+// Segmento SUV / camioneta: pares marca|modelo del catálogo de vehículos
+const SUV_PAIRS = new Set([
+  'Toyota|Hilux', 'Toyota|RAV4', 'Toyota|Land Cruiser', 'Toyota|Corolla Cross', 'Toyota|Innova', 'Toyota|Hiace',
+  'Nissan|Navara', 'Nissan|NP300', 'Nissan|Frontier', 'Nissan|X-Trail', 'Nissan|Qashqai', 'Nissan|Pathfinder', 'Nissan|Patrol', 'Nissan|Terrano', 'Nissan|Murano',
+  'Hyundai|Tucson', 'Hyundai|Santa Fe', 'Hyundai|Creta', 'Hyundai|ix35', 'Hyundai|Venue', 'Hyundai|HD35', 'Hyundai|Hd78', 'Hyundai|H1',
+  'Kia|Sportage', 'Kia|Sorento', 'Kia|Seltos', 'Kia|Sonet', 'Kia|Mohave', 'Kia|K2700',
+  'Mazda|CX-5', 'Mazda|CX-3', 'Mazda|CX-30', 'Mazda|CX-7', 'Mazda|CX-9', 'Mazda|BT-50',
+  'Mitsubishi|L200', 'Mitsubishi|Triton', 'Mitsubishi|Outlander', 'Mitsubishi|ASX', 'Mitsubishi|Montero', 'Mitsubishi|Eclipse Cross',
+  'Suzuki|Grand Vitara', 'Suzuki|Vitara', 'Suzuki|Jimny', 'Suzuki|S-Cross', 'Suzuki|APV',
+  'Chevrolet|Tracker', 'Chevrolet|Captiva', 'Chevrolet|Equinox', 'Chevrolet|Blazer', 'Chevrolet|Trailblazer', 'Chevrolet|S10', 'Chevrolet|Silverado', 'Chevrolet|Suburban', 'Chevrolet|Tahoe',
+  'Ford|Ranger', 'Ford|EcoSport', 'Ford|Escape', 'Ford|Kuga', 'Ford|Explorer', 'Ford|Expedition', 'Ford|F-150', 'Ford|F-250', 'Ford|Bronco', 'Ford|Maverick', 'Ford|Territory',
+  'Jeep|Renegade', 'Jeep|Compass', 'Jeep|Cherokee', 'Jeep|Grand Cherokee', 'Jeep|Wrangler', 'Jeep|Gladiator',
+  'Isuzu|D-Max', 'Isuzu|MU-X', 'RAM|1500', 'RAM|2500', 'RAM|700', 'Dodge|Ram 1500', 'Dodge|Ram 2500',
+  'Volkswagen|Amarok', 'Volkswagen|Tiguan', 'Volkswagen|T-Cross', 'Volkswagen|Taos', 'Volkswagen|Saveiro',
+  'Renault|Duster', 'Renault|Oroch', 'Renault|Koleos', 'Renault|Captur',
+  'Peugeot|2008', 'Peugeot|3008', 'Peugeot|5008', 'Peugeot|Partner', 'Peugeot|Expert', 'Peugeot|Boxer', 'Peugeot|Rifter',
+  'Citroën|C3 Aircross', 'Citroën|C5 Aircross', 'Citroën|Berlingo', 'Citroën|Jumpy', 'Citroën|SpaceTourer',
+  'Fiat|Toro', 'Fiat|Strada', 'Fiat|Ducato', 'Fiat|Freemont', 'Fiat|Ideas',
+  'SsangYong|Korando', 'SsangYong|Musso', 'SsangYong|Rexton', 'SsangYong|Actyon', 'SsangYong|Tivoli',
+  'MG|MG ZS', 'MG|MG HS', 'MG|MG RX5', 'MG|MG One',
+  'Chery|Tiggo 2', 'Chery|Tiggo 2 Pro', 'Chery|Tiggo 3', 'Chery|Tiggo 4', 'Chery|Tiggo 4 Pro', 'Chery|Tiggo 5', 'Chery|Tiggo 7', 'Chery|Tiggo 8', 'Chery|Tiggo 9', 'Chery|Omoda 5',
+  'Great Wall|Wingle 5', 'Great Wall|Wingle 7', 'Great Wall|Poer', 'Great Wall|Haval H6', 'Great Wall|Haval Jolion',
+  'Haval|H2', 'Haval|H6', 'Haval|H6 HEV', 'Haval|Jolion',
+  'Changan|CS35', 'Changan|CS55', 'Changan|CS75', 'Changan|Hunter', 'Changan|Star Truck',
+  'DFSK|C35', 'DFSK|Fengon 500', 'DFSK|Fengon 580', 'DFSK|Mini Truck', 'DFSK|Cargo Van',
+  'JAC|T6', 'JAC|T8', 'JAC|Sei 7', 'JAC|Sunray', 'JAC|JS4', 'JAC|JS2',
+  'BAIC|BJ40', 'BAIC|X7', 'Foton|Sauvana', 'Foton|Terracota', 'Foton|Thunder', 'Foton|Tuner',
+  'Maxus|T60', 'Maxus|V80', 'Maxus|EUNIQ 5', 'JMC|Vigus', 'GAC|GS3', 'GAC|GS4', 'GAC|GS8',
+  'Subaru|Forester', 'Subaru|Outback', 'Subaru|XV', 'Subaru|Impreza', 'Subaru|Levorg',
+  'Honda|CR-V', 'Honda|HR-V', 'Honda|Pilot', 'Honda|Ridgeline',
+  'SsangYong|Rexton', 'Tesla|Model Y', 'Tesla|Model X',
+  'Land Rover|Defender', 'Land Rover|Discovery', 'Land Rover|Discovery Sport', 'Land Rover|Evoque', 'Land Rover|Range Rover Evoque',
+  'Volvo|XC40', 'Volvo|XC60', 'Volvo|XC90',
+  'BMW|X1', 'BMW|X3', 'BMW|X5', 'Mercedes-Benz|Clase GLA', 'Mercedes-Benz|Clase GLC', 'Mercedes-Benz|Sprinter',
+  'Audi|Q3', 'Audi|Q5', 'Audi|Q7', 'Mini|Countryman', 'Opel|Grandland', 'Opel|Mokka',
+  'BYD|Song Plus', 'BYD|Tang', 'Lifan|Myway', 'Lifan|Maiwei', 'Lifan|X60', 'Brilliance|V3', 'Brilliance|V5', 'Haima|S5', 'Haima|7X', 'Soueast|DX3', 'Soueast|DX7', 'Zotye|T200', 'VinFast|VF 8', 'Proton|X70',
+])
 
-const SEDANS: Fitment[] = [
-  f('Toyota', 'Corolla', 2014, 2026),
-  f('Mazda', 'Mazda 3', 2014, 2026),
-  f('Kia', 'Cerato', 2014, 2026),
-  f('Chevrolet', 'Onix', 2020, 2026),
-  f('MG', 'MG 3', 2018, 2026),
-]
+const ALL_FITMENTS: Fitment[] = Object.entries(VEHICLE_CATALOG).flatMap(([make, models]) =>
+  models.map((model) => f(make, model, 2008, 2026)),
+)
 
-const SUV_PICKUP: Fitment[] = [
-  f('Toyota', 'Hilux', 2016, 2026),
-  f('Nissan', 'Navara', 2015, 2026),
-  f('Hyundai', 'Tucson', 2016, 2026),
-  f('Kia', 'Sportage', 2016, 2026),
-  f('Toyota', 'RAV4', 2013, 2026),
-  f('Mazda', 'CX-5', 2013, 2026),
-  f('Nissan', 'Kicks', 2017, 2026),
-  f('MG', 'MG ZS', 2018, 2026),
-  f('Mitsubishi', 'L200', 2016, 2026),
-]
+const COMPACT_CARS: Fitment[] = ALL_FITMENTS.filter((v) => !SUV_PAIRS.has(`${v.make}|${v.model}`))
+
+const SEDANS: Fitment[] = COMPACT_CARS
+
+const SUV_PICKUP: Fitment[] = ALL_FITMENTS.filter((v) => SUV_PAIRS.has(`${v.make}|${v.model}`))
 
 interface Codes {
   oem: string
