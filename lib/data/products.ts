@@ -45,7 +45,7 @@ const SUV_PAIRS = new Set([
 ])
 
 const ALL_FITMENTS: Fitment[] = Object.entries(VEHICLE_CATALOG).flatMap(([make, models]) =>
-  models.map((model) => f(make, model, 2008, 2026)),
+  models.map((model) => ({ ...f(make, model, 2008, 2026), referencial: true })),
 )
 
 const COMPACT_CARS: Fitment[] = ALL_FITMENTS.filter((v) => !SUV_PAIRS.has(`${v.make}|${v.model}`))
@@ -65,6 +65,9 @@ const PICKUP_PAIRS = new Set([
 const PICKUPS: Fitment[] = ALL_FITMENTS.filter((v) => PICKUP_PAIRS.has(`${v.make}|${v.model}`))
 
 const ALL_VEHICLES: Fitment[] = ALL_FITMENTS
+
+/** Piezas que nombran modelos concretos: solo esos modelos, pendientes de confirmar año y motor */
+const onlyModels = (...pairs: string[]): Fitment[] => ALL_FITMENTS.filter((v) => pairs.includes(`${v.make}|${v.model}`))
 
 interface Codes {
   oem: string
@@ -216,7 +219,7 @@ const SEEDS: ProductSeed[] = [
       { label: 'Motor', value: 'Diésel 2.4 / 2.8' },
     ],
     universal: false,
-    fitments: PICKUPS,
+    fitments: onlyModels('Toyota|Hilux'),
     solves: 'Mantiene la temperatura del diésel a raya al remolcar o subir cuestas con carga, evitando el daño de culata.',
     basePrice: 219990,
     originalBrand: 'Denso (equipo original Toyota)',
@@ -242,7 +245,7 @@ const SEEDS: ProductSeed[] = [
       { label: 'Incluye', value: 'Junta' },
     ],
     universal: false,
-    fitments: COMPACT_CARS,
+    fitments: onlyModels('Hyundai|Accent', 'Kia|Rio'),
     solves: 'Detiene la fuga de refrigerante por sello gastado y el ruido de rodamiento seco en el frente del motor.',
     basePrice: 46990,
     originalBrand: 'Hyundai Mobis',
@@ -268,7 +271,7 @@ const SEEDS: ProductSeed[] = [
       { label: 'Intervalo', value: '90.000 km / 5 años' },
     ],
     universal: false,
-    fitments: COMPACT_CARS,
+    fitments: onlyModels('Kia|Morning', 'Kia|Picanto'),
     solves: 'Previene el corte de correa en el motor 1.0/1.1, que deja el auto detenido y puede doblar válvulas.',
     basePrice: 79990,
     originalBrand: 'Hyundai Mobis',
@@ -294,7 +297,7 @@ const SEEDS: ProductSeed[] = [
       { label: 'Posición', value: 'Trasero' },
     ],
     universal: false,
-    fitments: PICKUPS,
+    fitments: onlyModels('Toyota|Hilux', 'Nissan|Navara'),
     solves: 'Controla el rebote extra de la camioneta cargada o con alza, manteniendo el neumático pegado al suelo.',
     basePrice: 79990,
     originalBrand: 'Toyota Genuine Parts',
@@ -321,7 +324,7 @@ const SEEDS: ProductSeed[] = [
       { label: 'Motor', value: 'Diésel 2.5' },
     ],
     universal: false,
-    fitments: PICKUPS,
+    fitments: onlyModels('Mitsubishi|L200', 'Mitsubishi|Triton'),
     solves: 'Recupera la tracción real en un 4x4 que patina embrague en subidas con carga o al remolcar.',
     basePrice: 229990,
     originalBrand: 'Exedy (equipo original Mitsubishi)',
@@ -347,7 +350,7 @@ const SEEDS: ProductSeed[] = [
       { label: 'Motor', value: '1.4 / 1.6' },
     ],
     universal: false,
-    fitments: COMPACT_CARS,
+    fitments: onlyModels('Hyundai|Accent', 'Kia|Rio', 'Kia|Cerato'),
     solves: 'Soluciona recalentamiento, pérdida de refrigerante y aguja alta en tacos por radiador tapado o con fisura.',
     basePrice: 94990,
     originalBrand: 'Hyundai Mobis',
