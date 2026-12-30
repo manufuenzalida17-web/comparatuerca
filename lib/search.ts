@@ -43,11 +43,15 @@ export function formatDistance(km: number | null) {
   return km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`
 }
 
-export function isCompatible(product: Product, vehicle: Vehicle | null) {
-  if (!vehicle || product.universal) return true
-  return product.fitments.some(
+export type Compatibility = 'universal' | 'confirmada' | 'por-confirmar' | 'no'
+
+export function getCompatibility(product: Product, vehicle: Vehicle): Compatibility {
+  if (product.universal) return 'universal'
+  const matches = product.fitments.filter(
     (f) => f.make === vehicle.make && f.model === vehicle.model && vehicle.year >= f.from && vehicle.year <= f.to,
   )
+  if (matches.length === 0) return 'no'
+  return matches.some((f) => !f.referencial) ? 'confirmada' : 'por-confirmar'
 }
 
 export const normalizeCode = (text: string) => normalize(text).replace(/[^a-z0-9]/g, '')
@@ -197,13 +201,12 @@ export function searchProducts(params: {
     filters.tires.standards.length > 0
 
   const results: ProductResult[] = []
-  const collect = (requireCompatibility: boolean) => {
     for (const product of PRODUCTS) {
       if (category && product.category !== category) continue
       if (tireActive && product.category === 'neumaticos' && !matchesTireFilters(product, filters.tires)) continue
       const codeMatch = findCodeMatch(product, query)
       if (!codeMatch && !matchesText(product, query)) continue
-      if (requireCompatibility && !isCompatible(product, vehicle)) continue
+      if (vehicle && getCompatibility(product, vehicle) === 'no') continue
 
     const offers = OFFERS.filter((o) => o.productId === product.id)
       .map((o) => enrichOffer(o, origin, codeMatch?.code))
@@ -227,20 +230,21 @@ export function searchProducts(params: {
         nearestKm: distances.length ? Math.min(...distances) : null,
       })
     }
-  }
 
-  collect(true)
-  if (vehicle && results.length === 0) collect(false)
+  // Con vehículo elegido, lo no confirmado va al final (el orden elegido se mantiene dentro de cada grupo)
+  const unconfirmed = (r: ProductResult) => Number(!!vehicle && getCompatibility(r.product, vehicle) === 'por-confirmar')
+  const rank = (compare: (a: ProductResult, b: ProductResult) => number) =>
+    results.sort((a, b) => unconfirmed(a) - unconfirmed(b) || compare(a, b))
 
   switch (filters.sort) {
     case 'precio-desc':
-      return results.sort((a, b) => b.minPrice - a.minPrice)
+      return rank((a, b) => b.minPrice - a.minPrice)
     case 'descuento':
-      return results.sort((a, b) => b.bestDiscount - a.bestDiscount)
+      return rank((a, b) => b.bestDiscount - a.bestDiscount)
     case 'cercania':
-      return results.sort((a, b) => (a.nearestKm ?? Infinity) - (b.nearestKm ?? Infinity))
+      return rank((a, b) => (a.nearestKm ?? Infinity) - (b.nearestKm ?? Infinity))
     default:
-      return results.sort((a, b) => a.minPrice - b.minPrice)
+      return rank((a, b) => a.minPrice - b.minPrice)
   }
 }
 
@@ -269,7 +273,8 @@ export function buildFolio(): string {
 
 export function buildWhatsappLink(offer: EnrichedOffer, productName: string, vehicle: Vehicle | null) {
   const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}` : ''
-  const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}. ¿Está disponible?`
+  const ask = vehicle ? ' ¿Me confirman que le sirve? Puedo enviar el VIN.' : ''
+  const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}. ¿Está disponible?${ask}`
   return `https://wa.me/${offer.store.whatsapp}?text=${encodeURIComponent(text)}`
 }
 
@@ -281,6 +286,7 @@ export function buildWhatsappLinkWithFolio(
 ) {
   const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}` : ''
   const folioText = folio ? ` Folio de consulta: ${folio}.` : ''
-  const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}${folioText} ¿Está disponible?`
+  const ask = vehicle ? ' ¿Me confirman que le sirve? Puedo enviar el VIN.' : ''
+  const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}${folioText} ¿Está disponible?${ask}`
   return `https://wa.me/${offer.store.whatsapp}?text=${encodeURIComponent(text)}`
 }

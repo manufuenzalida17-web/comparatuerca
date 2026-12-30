@@ -30,6 +30,8 @@ export interface Fitment {
   model: string
   from: number
   to: number
+  /** true: asignación genérica, sin verificar contra un catálogo del fabricante */
+  referencial?: boolean
 }
 
 export interface PartNumber {
