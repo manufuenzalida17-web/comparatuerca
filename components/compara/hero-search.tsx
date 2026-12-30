@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { FieldSelect } from '@/components/compara/field-select'
 import { POPULAR_SEARCHES, GROUPS } from '@/lib/data/products'
 import { EXAMPLE_PLATES, MAKES, VEHICLE_CATALOG, YEARS, lookupVehicle } from '@/lib/data/vehicles'
+import { getEngines } from '@/lib/data/vehicle-versions'
 import type { GroupId, Vehicle } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -32,11 +33,16 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch, group, onGroupC
   const [make, setMake] = useState(vehicle?.make ?? '')
   const [model, setModel] = useState(vehicle?.model ?? '')
   const [year, setYear] = useState(vehicle ? String(vehicle.year) : '')
+  const [engine, setEngine] = useState(vehicle?.engine ?? '')
   const [plate, setPlate] = useState('')
   const [plateMessage, setPlateMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const [query, setQuery] = useState('')
 
+  const engines = make && model && year ? getEngines(make, model, Number(year)) : []
+
+  // Al cambiar marca, modelo o año se descarta el motor elegido
   const applyVehicle = (m: string, mo: string, y: string) => {
+    setEngine('')
     onVehicleChange(m && mo && y ? { make: m, model: mo, year: Number(y) } : null)
   }
 
@@ -47,6 +53,7 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch, group, onGroupC
       setMake(v.make)
       setModel(v.model)
       setYear(String(v.year))
+      setEngine('')
       onVehicleChange(v)
       setPlateMessage({
         ok: true,
@@ -61,6 +68,7 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch, group, onGroupC
     setMake('')
     setModel('')
     setYear('')
+    setEngine('')
     setPlate('')
     setPlateMessage(null)
     onVehicleChange(null)
@@ -125,7 +133,7 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch, group, onGroupC
               <div className="flex items-center gap-2 rounded-full border border-success/40 bg-success/10 py-1 pl-3 pr-1 text-sm text-success">
                 <CheckCircle2 className="size-4" aria-hidden="true" />
                 <span>
-                  {vehicle.make} {vehicle.model} {vehicle.year}
+                  {vehicle.make} {vehicle.model} {vehicle.year} {vehicle.engine}
                 </span>
                 <button
                   type="button"
@@ -140,7 +148,7 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch, group, onGroupC
           </div>
 
           {mode === 'vehiculo' ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
               <FieldSelect
                 id="marca"
                 label="Marca"
@@ -174,6 +182,18 @@ export function HeroSearch({ vehicle, onVehicleChange, onSearch, group, onGroupC
                 onChange={(v) => {
                   setYear(v)
                   applyVehicle(make, model, v)
+                }}
+              />
+              <FieldSelect
+                id="motor"
+                label="Motor (opcional)"
+                placeholder={!year || !model ? 'Primero elige modelo y año' : engines.length ? 'Selecciona motor' : 'Sin datos'}
+                value={engine}
+                disabled={engines.length === 0}
+                options={engines.map((e) => ({ value: e, label: e }))}
+                onChange={(v) => {
+                  setEngine(v)
+                  onVehicleChange({ make, model, year: Number(year), engine: v || undefined })
                 }}
               />
             </div>
