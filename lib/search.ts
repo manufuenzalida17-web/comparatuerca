@@ -272,7 +272,7 @@ export function buildFolio(): string {
 }
 
 export function buildWhatsappLink(offer: EnrichedOffer, productName: string, vehicle: Vehicle | null) {
-  const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}` : ''
+  const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}${vehicle.engine ? ` ${vehicle.engine}` : ''}` : ''
   const ask = vehicle ? ' ¿Me confirman que le sirve? Puedo enviar el VIN.' : ''
   const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}. ¿Está disponible?${ask}`
   return `https://wa.me/${offer.store.whatsapp}?text=${encodeURIComponent(text)}`
@@ -284,7 +284,7 @@ export function buildWhatsappLinkWithFolio(
   vehicle: Vehicle | null,
   folio: string | null,
 ) {
-  const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}` : ''
+  const vehicleText = vehicle ? ` para mi ${vehicle.make} ${vehicle.model} ${vehicle.year}${vehicle.engine ? ` ${vehicle.engine}` : ''}` : ''
   const folioText = folio ? ` Folio de consulta: ${folio}.` : ''
   const ask = vehicle ? ' ¿Me confirman que le sirve? Puedo enviar el VIN.' : ''
   const text = `Hola ${offer.store.name}, vi en Compara Tuerca el producto "${productName}" (${offer.brand}, N° de parte ${offer.partNumber}) a ${formatCLP(offer.price)}${vehicleText}${folioText} ¿Está disponible?${ask}`

@@ -108,6 +108,8 @@ export interface Vehicle {
   make: string
   model: string
   year: number
+  /** Cilindrada y combustible, ej: "2.4 L Diésel" (opcional) */
+  engine?: string
 }
 
 export interface Coordinates {
