@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { CheckCircle2, ChevronDown, Eye, Hash, Store } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, ChevronDown, Eye, Hash, Store } from 'lucide-react'
 import { OfferRow } from '@/components/compara/offer-row'
 import { CATEGORY_NAMES } from '@/lib/data/products'
-import { formatCLP, type ProductResult } from '@/lib/search'
+import { formatCLP, getCompatibility, type ProductResult } from '@/lib/search'
 import type { Vehicle } from '@/lib/types'
 
 const VISIBLE_OFFERS = 4
@@ -54,12 +54,18 @@ export function ProductComparisonCard({ result, vehicle, onPreview }: ProductCom
               <Store className="size-4" aria-hidden="true" />
               {offers.length} {offers.length === 1 ? 'tienda' : 'tiendas'}
             </span>
-            {vehicle && (
-              <span className="flex items-center gap-1 text-success">
-                <CheckCircle2 className="size-4" aria-hidden="true" />
-                {product.universal ? 'Universal' : `Compatible con ${vehicle.model} ${vehicle.year}`}
-              </span>
-            )}
+            {vehicle &&
+              (getCompatibility(product, vehicle) === 'por-confirmar' ? (
+                <span className="flex items-center gap-1 font-medium text-deal">
+                  <AlertTriangle className="size-4" aria-hidden="true" />
+                  Compatibilidad por confirmar
+                </span>
+              ) : (
+                <span className="flex items-center gap-1 text-success">
+                  <CheckCircle2 className="size-4" aria-hidden="true" />
+                  {product.universal ? 'Universal' : `Compatible según catálogo: ${vehicle.model} ${vehicle.year}`}
+                </span>
+              ))}
             {(product.side || product.condition) && (
               <span>
                 {product.side && <>Lado: <span className="font-medium text-foreground">{product.side}</span></>}

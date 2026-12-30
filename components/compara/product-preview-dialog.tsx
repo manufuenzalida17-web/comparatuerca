@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { OfferRow } from '@/components/compara/offer-row'
 import { CATEGORY_NAMES, OFFERS, PRODUCT_MAP } from '@/lib/data/products'
 import { STORE_MAP } from '@/lib/data/stores'
-import { buildFolio, enrichOffer, formatCLP, isCompatible, normalizeCode, sortOffers } from '@/lib/search'
+import { buildFolio, enrichOffer, formatCLP, getCompatibility, normalizeCode, sortOffers } from '@/lib/search'
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { Coordinates, PartNumber, Vehicle } from '@/lib/types'
@@ -72,7 +72,8 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
     : []
   const offers = sortOffers(variantOffers.length > 0 ? variantOffers : allOffers, 'precio-asc')
   const best = offers[0]
-  const compatible = product ? isCompatible(product, vehicle) : true
+  const compatibility = product && vehicle ? getCompatibility(product, vehicle) : null
+  const compatible = compatibility !== 'no'
   const savings = offers.length > 1 ? offers[offers.length - 1].price - offers[0].price : 0
   const variantStore = selected?.storeId ? STORE_MAP.get(selected.storeId)?.name : null
 
@@ -127,11 +128,24 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
               </div>
 
               {vehicle && (
-                <p className={cn('flex items-center gap-2 text-sm', compatible ? 'text-success' : 'text-deal')}>
-                  {compatible ? <CheckCircle2 className="size-4" aria-hidden="true" /> : <AlertTriangle className="size-4" aria-hidden="true" />}
-                  {compatible
-                    ? `Compatible con tu ${vehicle.make} ${vehicle.model} ${vehicle.year}`
-                    : `No confirmado para tu ${vehicle.make} ${vehicle.model} ${vehicle.year}`}
+                <p
+                  className={cn(
+                    'flex items-center gap-2 text-sm',
+                    compatibility === 'confirmada' || compatibility === 'universal' ? 'text-success' : 'text-deal',
+                  )}
+                >
+                  {compatibility === 'confirmada' || compatibility === 'universal' ? (
+                    <CheckCircle2 className="size-4" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="size-4" aria-hidden="true" />
+                  )}
+                  {compatibility === 'universal'
+                    ? 'Universal'
+                    : compatibility === 'confirmada'
+                      ? `Compatible según catálogo con tu ${vehicle.make} ${vehicle.model} ${vehicle.year}`
+                      : compatible
+                        ? `Por confirmar para tu ${vehicle.make} ${vehicle.model} ${vehicle.year}`
+                        : `No compatible según catálogo con tu ${vehicle.make} ${vehicle.model} ${vehicle.year}`}
                 </p>
               )}
 
@@ -216,8 +230,13 @@ export function ProductPreviewDialog({ productId, vehicle, origin, onClose }: Pr
           {!product.universal && (
             <div className="border-t border-border px-6 py-4">
               <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Compatibilidad</h4>
+              {product.fitments.some((fit) => fit.referencial) && (
+                <p className="text-sm text-deal">
+                  Compatibilidad por confirmar: verifica con la tienda usando tu VIN o el código OEM antes de comprar.
+                </p>
+              )}
               <ul className="flex flex-wrap gap-2">
-                {product.fitments.map((fit) => (
+                {product.fitments.filter((fit) => !fit.referencial).map((fit) => (
                   <li key={`${fit.make}-${fit.model}`} className="rounded-md border border-border bg-background/50 px-2 py-1 text-xs">
                     {fit.make} {fit.model} {fit.from}–{fit.to}
                   </li>
