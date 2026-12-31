@@ -13,7 +13,7 @@ const display = Barlow_Condensed({
 export const metadata: Metadata = {
   title: 'Compara Tuerca | Comparador de repuestos y accesorios en Chile',
   description:
-    'Compara precios y stock de repuestos, radios, parlantes, luces LED y detailing en tiendas de todo Chile. Filtra por vehículo, patente o VIN y región.',
+    'Cotiza repuestos, accesorios, audio, luces LED y detailing directamente con locales en Chile.',
   generator: 'v0.app',
   icons: {
     icon: [
