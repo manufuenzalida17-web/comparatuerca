@@ -11,8 +11,7 @@ export function SiteFooter() {
           </span>
         </div>
         <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
-          Precios, stock, tiendas y patentes son datos de ejemplo para demostración. Verifica siempre precio y
-          compatibilidad directamente con la tienda antes de comprar.
+          Cotiza directamente con cada local: no publicamos precios ni stock. La búsqueda por patente usa datos de ejemplo.
         </p>
         <div className="flex h-1.5 w-24 overflow-hidden rounded-full" aria-hidden="true">
           <span className="flex-1 bg-primary" />
